@@ -39,9 +39,9 @@ work.
 4. Obtain an explicit decision lock.
 5. Update the model and directly affected lower authorities coherently.
 
-If an ADR and the model disagree, determine which understanding changed. Update
-the model explicitly or supersede the ADR; do not silently edit whichever file
-is easier.
+If an ADR and the model disagree, determine which accepted decision governs the
+change. Resolve the discrepancy as part of the approved update to the affected
+authorities.
 
 ## Optional stable handles
 

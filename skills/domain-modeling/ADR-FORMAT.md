@@ -18,9 +18,26 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only include these when they add genuine value. Most ADRs won't need them.
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): useful when decisions are revisited
 - **Considered Options**: only when the rejected alternatives are worth remembering
 - **Consequences**: only when non-obvious downstream effects need to be called out
+
+## When an accepted decision changes
+
+Update the existing ADR in place when a newly accepted decision revises the same
+trade-off. Keep the ADR's number and path. State the current decision and why,
+retain any earlier rationale that still matters, and let Git preserve the previous
+text. Update affected links, contracts, and guidance in the same change.
+
+Code shows implemented behavior. Check a discrepancy against the accepted
+decision and applicable contracts before editing. Flag an implementation defect
+or pending decision for its owner.
+
+Use a new ADR for a distinct trade-off that meets the criteria below. Follow any
+repository requirement for frozen records or explicit supersession. When an
+authorized change retires a decision, repair its incoming links. If the ADR must
+be kept, identify it as historical and link to the current decision when one exists.
+
+[Adapted from Matt Pocock's ADR maintenance guidance](https://github.com/mattpocock/skills/commit/8755a4c).
 
 ## Numbering
 

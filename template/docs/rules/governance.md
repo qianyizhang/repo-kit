@@ -28,8 +28,8 @@ One meaning lives once, at the lowest level that fully owns it:
 - executable behavior belongs in code, tests, schemas, or configuration;
 - a cross-shard contract belongs in its owning contract, schema, or API;
 - an ADR owns the durable reason for a significant trade-off. Link a standalone
-  ADR from the current contract or guide it informs. Link a superseded ADR to
-  its replacement and preserve the original rationale;
+  ADR from the current contract or guide it informs. Keep that rationale current
+  using `domain-modeling` and the repository's decision and retention rules;
 - the glossary owns canonical domain terms;
 - a core model owns the few relationships that govern several contracts or
   decisions.

@@ -63,7 +63,11 @@ When a term is resolved and recording changes is authorized, update the reposito
 
 `GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
 
-### Offer ADRs sparingly
+### Maintain ADRs
+
+Read the ADRs that apply to the decision before proposing a change. Use the
+repository's decision and retention rules, and follow [ADR-FORMAT.md](./ADR-FORMAT.md)
+when recording an authorized change.
 
 Only offer to create an ADR when all three are true:
 
@@ -71,4 +75,4 @@ Only offer to create an ADR when all three are true:
 2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+If any of the three is missing, skip the new ADR.

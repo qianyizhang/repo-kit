@@ -404,18 +404,21 @@ module.sync(Path(sys.argv[2]), Path(sys.argv[3]), apply=True)
 
     def test_conflicting_refresh_preserves_entire_source(self) -> None:
         checkout = self.upstream_fixture()
-        upstream = checkout / "skills/engineering/grilling/SKILL.md"
-        for remove in (False, True):
-            with self.subTest(remove=remove):
-                if remove:
-                    upstream.unlink()
-                else:
-                    upstream.write_text(upstream.read_text() + "\nChanged upstream workflow.\n")
-                revision = self.commit_upstream(checkout)
-                before = MODULE.files(self.root)
-                with self.assertRaisesRegex(ValueError, "Upstream changed adapted files.*grilling/SKILL.md"):
-                    MODULE.refresh(self.root, checkout, revision)
-                self.assertEqual(before, MODULE.files(self.root))
+        for path in ("grilling/SKILL.md", "domain-modeling/ADR-FORMAT.md"):
+            upstream = checkout / "skills/engineering" / path
+            original = upstream.read_bytes()
+            for remove in (False, True):
+                with self.subTest(path=path, remove=remove):
+                    if remove:
+                        upstream.unlink()
+                    else:
+                        upstream.write_bytes(original + b"\nChanged upstream guidance.\n")
+                    revision = self.commit_upstream(checkout)
+                    before = MODULE.files(self.root)
+                    with self.assertRaisesRegex(ValueError, f"Upstream changed adapted files.*{path}"):
+                        MODULE.refresh(self.root, checkout, revision)
+                    self.assertEqual(before, MODULE.files(self.root))
+            upstream.write_bytes(original)
 
     def test_refresh_rejects_unlocked_source_before_any_write(self) -> None:
         checkout = self.upstream_fixture()
@@ -432,6 +435,7 @@ module.sync(Path(sys.argv[2]), Path(sys.argv[3]), apply=True)
         for entry in (
             {"../outside": "reason"},
             {"retro/agents/openai.yaml": "reason"},
+            {"domain-modeling/GLOSSARY-FORMAT.md": "reason"},
             {"mattpocock-LICENSE": "reason"},
             {"unknown/SKILL.md": "reason"},
             {"grilling/SKILL.md": " "},

@@ -1,6 +1,7 @@
 {
   "adaptations": {
-    "domain-modeling/SKILL.md": "Record terms only within authorized write scope and preserve repository formats.",
+    "domain-modeling/ADR-FORMAT.md": "Keep accepted ADRs current in place by default, adapting Matt Pocock's 8755a4c while preserving repository retention rules.",
+    "domain-modeling/SKILL.md": "Read applicable ADRs and record terms and decisions only within authorized write scope and repository rules.",
     "grilling/SKILL.md": "Reuse accepted decisions and scale factual exploration to the task.",
     "improve-codebase-architecture/SKILL.md": "Make delegation conditional, preserve discussion scope, load skills portably and automatically hand off Codex reports for browser annotation.",
     "retro/SKILL.md": "Keep review separate from implementation; load skills portably and review affected boundaries.",
@@ -11,9 +12,9 @@
     "codebase-design/DESIGN-IT-TWICE.md": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
     "codebase-design/SKILL.md": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
     "codebase-design/agents/openai.yaml": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
-    "domain-modeling/ADR-FORMAT.md": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0",
+    "domain-modeling/ADR-FORMAT.md": "c168c66b58ff4704cb8cd4f85378e0accafebfc071c1abc38ab489c51957fd76",
     "domain-modeling/GLOSSARY-FORMAT.md": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
-    "domain-modeling/SKILL.md": "ded7703511b36dcf7e488d7b99dfc6d25cdf6e54ae798b8829a171228b0969fb",
+    "domain-modeling/SKILL.md": "71505c804cb9614a9bef5c219ca141c4f101f1043dcd90badf74c908bb65df2b",
     "domain-modeling/agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
     "finish-work/SKILL.md": "a7d2f1647e5b1cab51980449b364389212e9fa4a3a1c9c392d350a682c3e2604",
     "finish-work/agents/openai.yaml": "d12544d8b8a1a15ea0b88795b31cf02b1a7ab2464bae49fff63bd1fbe9954f16",

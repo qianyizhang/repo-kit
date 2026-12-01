@@ -3,7 +3,7 @@
 | Source | Owns |
 | --- | --- |
 | [`skills/`](../skills/) | Shared skills and colocated source attribution and licenses |
-| [`skills-lock.json`](../skills-lock.json) | Local selection, file hashes, external baseline and declared entrypoint adaptations |
+| [`skills-lock.json`](../skills-lock.json) | Local selection, file hashes, external baseline and declared adaptations |
 | [`scripts/skills.py`](../scripts/skills.py) | Matt Pocock import set, source validation and guarded delivery |
 
 - **Delivery** · One installation per user. Repository skills and bindings stay local. Repo Workbench delivers its own plugin skills.
@@ -37,7 +37,7 @@
 | Change | Acceptance |
 | --- | --- |
 | Upstream refresh | Clean disposable checkout at the exact reviewed commit. Refresh reads committed blobs and preserves only adaptations whose upstream bases match. Changed bases or unmanaged destination files stop writes. |
-| Local skill or adaptation | Updated selection in the lock, regenerated hashes with `lock`, and untouched upstream support files, metadata and licenses. |
+| Local skill or adaptation | Updated lock and regenerated hashes with `lock`. Declare adaptations to upstream entrypoints or the ADR format. Preserve the other upstream files. |
 | Source verification | `check --source-only`, skill tests and a representative task. Git checks and locking include tracked and nonignored skill additions. Exported and committed bundles must match the full lock. |
 | Codex metadata changes | Confirm the candidate skill is discoverable and its `agents/openai.yaml` loads in the supported Codex version. |
 | Delivery | Reviewed diff, explicit sync and installed integrity check. |

@@ -28,6 +28,7 @@ UPSTREAM_SKILLS = (
     "grilling",
     "writing-for-agents",
 )
+ADAPTABLE_UPSTREAM_PATHS = {f"{name}/SKILL.md" for name in UPSTREAM_SKILLS} | {"domain-modeling/ADR-FORMAT.md"}
 RECEIPT = ".repo-kit-skills.json"
 INTERRUPTED = ".repo-kit-skills-interrupted.json"
 
@@ -106,7 +107,7 @@ def read_lock(root: Path) -> dict:
         raise ValueError("Adaptations require skill lock schema 2")
     for path, reason in adaptations.items():
         if (
-            path not in {f"{name}/SKILL.md" for name in UPSTREAM_SKILLS}
+            path not in ADAPTABLE_UPSTREAM_PATHS
             or path not in lock["upstream"]["files"]
             or not isinstance(reason, str)
             or not reason.strip()
