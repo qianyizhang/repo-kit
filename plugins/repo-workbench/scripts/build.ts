@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { buildFingerprint } from './fingerprint.ts';
 const root = resolve(import.meta.dirname, '..');
 const buildId = await buildFingerprint(root);
+const designTokens = await readFile(resolve(root, '../mcp-app-runtime/design/tokens.css'), 'utf8');
 const assets = resolve(root, 'dist/assets');
 await rm(resolve(root, 'dist'), { recursive: true, force: true });
 await mkdir(assets, { recursive: true });
@@ -47,9 +48,13 @@ const html = read('index.html')
 await writeFile(resolve(assets, 'canvas.html'), html);
 await writeFile(
   resolve(assets, 'file-map.html'),
-  await readFile(resolve(root, 'packages/file-map/report.html'), 'utf8'),
+  (await readFile(resolve(root, 'packages/file-map/report.html'), 'utf8')).replace(
+    '/* DESIGN TOKENS */',
+    () => designTokens,
+  ),
 );
-const reportTheme = await readFile(resolve(root, 'packages/reports/theme.css'), 'utf8');
+const reportTheme =
+  designTokens + (await readFile(resolve(root, 'packages/reports/theme.css'), 'utf8'));
 const review = await outputs({
   configFile: resolve(root, 'packages/session-review/vite.config.ts'),
   logLevel: 'warn',
@@ -102,7 +107,7 @@ if (!reportScript || reportScript.type !== 'chunk') throw new Error('Missing rep
 const usageTemplate = await readFile(resolve(assets, 'usage.html'), 'utf8');
 const body = /<body>([\s\S]*)<\/body>/.exec(usageTemplate)?.[1];
 if (!body) throw new Error('Missing usage template');
-const reportHTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repo Workbench reports</title><style id="usage-style">${await readFile(resolve(assets, 'usage.css'), 'utf8')}</style><style id="trace-style" media="not all">${await readFile(resolve(assets, 'review.css'), 'utf8')}</style><style>${await readFile(resolve(root, 'packages/reports/styles.css'), 'utf8')}</style></head><body><div id="report-toolbar"><div class="report-connection"><button id="report-back" hidden>Back to usage</button><span id="report-status" role="status">Connecting…</span><div id="report-tools"></div></div><div class="report-compose" role="group" aria-label="Discuss this view"><input id="report-question" aria-label="Discuss this view" placeholder="Ask about this view" maxlength="4000"><label title="Usage: current filters or open evidence. Trace: the whole selected turn or action."><input id="report-context" type="checkbox"> <span id="report-context-label">Attach filters or open evidence</span></label><button id="report-send" disabled>Send</button></div></div><div id="usage-view" hidden>${body}</div><div id="root" hidden></div><script>${reportScript.code.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+const reportHTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Repo Workbench reports</title><style id="usage-style">${await readFile(resolve(assets, 'usage.css'), 'utf8')}</style><style id="trace-style" media="not all">${await readFile(resolve(assets, 'review.css'), 'utf8')}</style><style>${await readFile(resolve(root, 'packages/reports/styles.css'), 'utf8')}</style></head><body><div id="report-toolbar"><div class="report-connection"><button id="report-back" hidden>Back to usage</button><span id="report-status" role="status">Connecting…</span><div id="report-tools"></div></div><div class="report-compose" role="group" aria-label="Discuss this view"><input id="report-question" aria-label="Discuss this view" placeholder="Ask about this view" maxlength="4000"><label title="Usage: current filters or open evidence. Trace: the whole selected turn or action."><input id="report-context" type="checkbox"> <span id="report-context-label">Attach filters or open evidence</span></label><button id="report-send" disabled>Send</button></div></div><div id="usage-view" hidden>${body}</div><div id="root" hidden></div><script>${reportScript.code.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 await writeFile(resolve(assets, 'reports.html'), reportHTML);
 await bundle({
   input: {

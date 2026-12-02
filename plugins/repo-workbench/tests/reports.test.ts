@@ -257,7 +257,7 @@ void test('delivered reports: discovery, isolation, frozen discussion, pinned la
   );
 });
 
-void test('cached overview is usable during refresh failure, with explicit retry and revision-pinned lazy evidence', async (t) => {
+void test('cached overview and full trace are usable during refresh failure and exact evidence waits for retry', async (t) => {
   const temp = await mkdtemp(resolve(tmpdir(), 'reports-cache-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const logs = resolve(temp, 'logs'),
@@ -322,6 +322,24 @@ void test('cached overview is usable during refresh failure, with explicit retry
   assert.equal(status.refreshing, false);
   assert.match(status.error ?? '', /EISDIR|directory/);
   assert.equal((await call(warm.contextId, { action: 'refresh' })).isError, true);
+  const traceResult = await call(warm.contextId, { action: 'trace', session: 'parent' });
+  assert.equal(traceResult.isError, undefined, JSON.stringify(traceResult.content));
+  const trace = z.object({ document: documentSchema }).parse(unpack(traceResult)).document;
+  assert.deepEqual(
+    trace.threads.map((thread) => thread.id),
+    ['parent', 'child'],
+  );
+  const event = trace.threads[0].turns.flatMap((turn) => turn.events).find((row) => row.body);
+  assert.ok(event?.body);
+  const body = await call(warm.contextId, {
+    action: 'text',
+    session: 'parent',
+    event: event.key,
+    revision: event.body.sources.map((source) => source.sha256).join('.'),
+    field: 'text',
+    offset: 0,
+  });
+  assert.ok(textSchema.parse(unpack(body)).total > 0);
   assert.deepEqual(
     z
       .object({ snapshot: overviewSchema })
@@ -357,7 +375,7 @@ void test('cached overview is usable during refresh failure, with explicit retry
     ).records;
   assert.ok(evidence.length > 0 && evidence.length <= 100);
   assert.ok(evidence.every((r) => typeof r.line === 'number'));
-  const exported = z.object({ records: recordsSchema }).parse(
+  const exported = z.object({ records: recordsSchema, nextPage: z.null() }).parse(
     unpack(
       await call(
         warm.contextId,

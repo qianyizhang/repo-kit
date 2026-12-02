@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { overview, evidenceRecords } from './overview.ts';
+import { ReportSession } from '../reports/session.ts';
+import { ReportSelections } from '../reports/selections.ts';
 import {
   selectRecords,
   summarize,
@@ -82,7 +84,7 @@ void test('evidence loads at most 100 exact source records for selected summary 
     (r) => r.session === 'session' && r.at.startsWith('2026-10-22T17'),
   );
   const records = evidenceRecords(
-    snapshot,
+    snapshot.records.toReversed(),
     'Asia/Shanghai',
     selected.map((r) => r.id),
   );
@@ -95,10 +97,64 @@ void test('evidence loads at most 100 exact source records for selected summary 
   );
   assert.deepEqual(
     evidenceRecords(
-      snapshot,
+      snapshot.records.toReversed(),
       'UTC',
       selected.map((r) => r.id),
     ),
     [],
   );
+});
+
+void test('a report retains compact history and serves exact records across batches', async (t) => {
+  const snapshot = fixture();
+  snapshot.records = Array.from({ length: 5000 }, (_, i) => ({
+    ...snapshot.records[1],
+    id: String(i),
+    line: i + 1,
+    at: i < 2000 ? '2026-10-22T15:30:00.000Z' : '2026-10-22T17:30:00.000Z',
+    model: i >= 4096 ? 'codex-auto-review' : 'model',
+  }));
+  const selections = new ReportSelections();
+  const report = new ReportSession({ roots: snapshot.roots, kind: 'usage' }, selections, {
+    snapshot,
+  });
+  t.after(() => {
+    report.dispose();
+    selections.dispose();
+  });
+  assert.ok(report.retainedBytes < Buffer.byteLength(JSON.stringify(snapshot)) / 10);
+  const view = await report.execute({ action: 'snapshot' }, 0);
+  assert.equal(
+    view.snapshot.records.reduce((sum, row) => sum + row.events, 0),
+    5000,
+  );
+  const first = view.snapshot.records[0];
+  const evidence = await report.execute({ action: 'evidence', ids: [first.id] }, 0);
+  assert.deepEqual(evidence.records, snapshot.records.slice(1900, 2000).reverse());
+  const filters = {
+    from: '',
+    to: '',
+    model: '',
+    project: '',
+    effort: '',
+    search: '',
+    timezone: 'UTC',
+    ignoreAutoReview: true,
+  };
+  const firstPage = await report.execute({ action: 'export', filters }, 0);
+  assert.equal(firstPage.nextPage, 1);
+  const secondPage = await report.execute(
+    { action: 'export', filters, page: firstPage.nextPage },
+    0,
+  );
+  assert.equal(secondPage.nextPage, null);
+  assert.deepEqual([...firstPage.records, ...secondPage.records], snapshot.records);
+  const filtered = { ...filters, model: 'codex-auto-review' };
+  const empty = await report.execute({ action: 'export', filters: filtered }, 0);
+  assert.deepEqual(empty, { records: [], nextPage: 1 });
+  const matches = await report.execute(
+    { action: 'export', filters: filtered, page: empty.nextPage },
+    0,
+  );
+  assert.deepEqual(matches.records, snapshot.records.slice(4096));
 });

@@ -22,9 +22,10 @@
     "format:check": "prettier --check .",
     "test": "vitest run && node --test packages/trace/*.test.ts packages/usage/*.test.ts tests/*.test.ts",
     "test:browser": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test",
+    "check": "npm run design:check && npm run format:check && npm run lint && npm run typecheck && npm run build && npm test",
     "prepack": "npm run build",
-    "test:package": "node --test tests/package.test.ts"
+    "test:package": "node --test tests/package.test.ts",
+    "design:check": "node ../mcp-app-runtime/scripts/check-design.ts"
   },
   "engines": {
     "node": ">=24.21.0",

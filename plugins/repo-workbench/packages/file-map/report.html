@@ -2,18 +2,19 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <title>Repository file map</title>
   <style>
+    /* DESIGN TOKENS */
+
     :root {
-      color-scheme: light;
-      --ink: #182a2a;
-      --muted: #526564;
-      --line: #d6dfdc;
-      --control-border: #718478;
-      --paper: #f4f6f2;
-      --accent: #216555;
-      --warm: #956329;
-      font-family: system-ui, sans-serif;
+      --ink: var(--design-color-ink);
+      --muted: var(--design-color-muted);
+      --line: var(--design-color-line);
+      --paper: var(--design-color-canvas);
+      --accent: var(--design-color-primary);
+      --warm: var(--design-color-warning);
+      font-family: var(--design-font-body);
       color: var(--ink);
       background: var(--paper);
     }
@@ -68,8 +69,8 @@
     select,
     input {
       border: 1px solid var(--line);
-      background: white;
-      border-radius: 6px;
+      background: var(--design-color-surface);
+      border-radius: var(--design-radius-control);
       padding: 9px 12px;
       color: var(--ink);
     }
@@ -78,20 +79,20 @@
     }
     input,
     select {
-      border-color: var(--control-border);
+      border-color: var(--design-color-control-border);
     }
     button:hover {
-      background: #eaf1ec;
+      background: var(--design-color-subtle);
     }
     button:focus-visible,
     input:focus-visible,
     select:focus-visible {
-      outline: 3px solid #bd8236;
+      outline: 3px solid var(--design-color-primary);
       outline-offset: 2px;
     }
     button[aria-pressed='true'] {
       border-color: var(--accent);
-      background: #e3efe8;
+      background: var(--design-color-wash);
     }
     label {
       font-size: 12px;
@@ -124,7 +125,7 @@
       margin-bottom: 28px;
     }
     .panel {
-      background: #fff;
+      background: var(--design-color-surface);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 20px;
@@ -141,7 +142,7 @@
       text-align: left;
       position: relative;
       overflow: hidden;
-      background: #fff;
+      background: var(--design-color-surface);
       border: 0;
       padding: 9px 10px;
     }
@@ -150,7 +151,7 @@
       position: absolute;
       inset: 0 auto 0 0;
       width: var(--width);
-      background: #edf2eb;
+      background: var(--design-color-subtle);
       max-width: 100%;
     }
     .bar span {
@@ -204,7 +205,7 @@
       max-height: 660px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: white;
+      background: var(--design-color-surface);
     }
     table {
       border-collapse: collapse;
@@ -215,14 +216,14 @@
       text-align: left;
       position: sticky;
       top: 0;
-      background: #edf1ed;
+      background: var(--design-color-subtle);
       z-index: 1;
       font-weight: 600;
     }
     td,
     th {
       padding: 12px 14px;
-      border-bottom: 1px solid #e5ebe6;
+      border-bottom: 1px solid var(--design-color-line);
       vertical-align: top;
     }
     td:first-child {
@@ -245,23 +246,23 @@
       overflow-wrap: anywhere;
     }
     tr.selected {
-      background: #e6f0e9;
+      background: var(--design-color-wash);
     }
     .tag {
       font-size: 11px;
       display: inline-block;
       border-radius: 4px;
-      background: #eef1ed;
+      background: var(--design-color-subtle);
       padding: 3px 6px;
     }
     .action-remove,
     .action-consolidate {
-      background: #f4e6d2;
-      color: #754a12;
+      background: var(--design-color-warning-wash);
+      color: var(--design-color-warning);
     }
     .action-keep {
-      background: #e0eee5;
-      color: #265f43;
+      background: var(--design-color-wash);
+      color: var(--design-color-primary);
     }
     #inspector {
       position: sticky;
@@ -297,7 +298,7 @@
       padding-left: 18px;
     }
     .notice {
-      border-left: 3px solid #c59c58;
+      border-left: 3px solid var(--design-color-warning);
       padding-left: 14px;
       font-size: 12px;
       color: var(--muted);

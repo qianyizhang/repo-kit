@@ -32,7 +32,13 @@ export const requestSchema = z.discriminatedUnion('action', [
         .max(20000),
     })
     .strict(),
-  z.object({ action: z.literal('export'), filters: filtersSchema }).strict(),
+  z
+    .object({
+      action: z.literal('export'),
+      filters: filtersSchema,
+      page: z.number().int().nonnegative().default(0),
+    })
+    .strict(),
   z.object({ action: z.literal('trace'), session: id }).strict(),
   z
     .object({
@@ -212,7 +218,7 @@ export const resultSchemas = {
   snapshot: reportView,
   refresh: reportView,
   evidence: z.object({ records: recordsSchema }),
-  export: z.object({ records: recordsSchema }),
+  export: z.object({ records: recordsSchema, nextPage: z.number().int().positive().nullable() }),
   trace: z.object({ document: reviewDocumentSchema }),
   text: textSchema,
   image: z.object({

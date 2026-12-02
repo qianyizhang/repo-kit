@@ -1,3 +1,4 @@
+@import '../../../../mcp-app-runtime/design/tokens.css';
 @import '../../reports/theme.css';
 
 :root {
@@ -11,7 +12,7 @@
   --event-reference: var(--muted);
   --event-delegation: var(--info);
 
-  --radius: 9px;
+  --radius: var(--design-radius-panel);
 }
 * {
   box-sizing: border-box;
@@ -33,7 +34,7 @@ button,
 select,
 input:not([type='checkbox']):not([type='range']) {
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--design-radius-control);
   background: var(--panel);
   color: inherit;
   padding: 7px 11px;

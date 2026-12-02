@@ -69,15 +69,31 @@ test('SDK host negotiates the app, changes theme and observes actual dimensions 
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: 'light' });
   await withHost(page, {}, async () => {
     const ui = page.frameLocator('iframe');
+    const root = ui.locator('html');
+    const getInk = () =>
+      root.evaluate((html) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--design-color-ink, transparent)';
+        probe.hidden = true;
+        html.append(probe);
+        const ink = getComputedStyle(probe).color;
+        probe.remove();
+        return ink;
+      });
     await expect(ui.locator('.checkout-path')).toBeVisible();
-    await expect(ui.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(ui.locator('body')).toHaveCSS('color', 'rgb(34, 44, 37)');
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    const lightInk = await getInk();
+    expect(lightInk).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(ui.locator('body')).toHaveCSS('color', lightInk);
     await page.screenshot({ path: info.outputPath('canvas-light.png') });
     await page.evaluate(() => window.testHost.setHostContext({ theme: 'dark' }));
-    await expect(ui.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(ui.locator('body')).toHaveCSS('color', 'rgb(232, 233, 226)');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    const darkInk = await getInk();
+    expect(darkInk).not.toBe(lightInk);
+    await expect(ui.locator('body')).toHaveCSS('color', darkInk);
     await page.setViewportSize({ width: 780, height: 640 });
     await expect
       .poll(() =>

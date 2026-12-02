@@ -102,11 +102,11 @@ export function createCharts(options: {
       const components =
         measure === 'tokens'
           ? ([
-              [s.tokens.input - s.tokens.cached - s.tokens.write, 'var(--green)'],
-              [s.tokens.cached, 'var(--read)'],
-              [s.tokens.write, 'var(--write)'],
-              [s.tokens.output - s.tokens.reasoning, 'var(--output)'],
-              [s.tokens.reasoning, 'var(--purple)'],
+              [s.tokens.input - s.tokens.cached - s.tokens.write, 'var(--design-color-primary)'],
+              [s.tokens.cached, 'var(--design-color-window-blue)'],
+              [s.tokens.write, 'var(--design-color-warning)'],
+              [s.tokens.output - s.tokens.reasoning, 'var(--design-color-window-rose)'],
+              [s.tokens.reasoning, 'var(--design-color-window-violet)'],
             ] as const)
           : ([
               [
@@ -115,7 +115,7 @@ export function createCharts(options: {
                   : measure === 'events'
                     ? s.events
                     : s.knownCost,
-                'var(--green)',
+                'var(--design-color-primary)',
               ],
             ] as const);
       for (const [value, color] of components) {
@@ -171,11 +171,11 @@ export function createCharts(options: {
     const entries =
       measure === 'tokens'
         ? [
-            ['Uncached input', 'var(--green)'],
-            ['Cache read', 'var(--read)'],
-            ['Cache write', 'var(--write)'],
-            ['Visible output', 'var(--output)'],
-            ['Reasoning output', 'var(--purple)'],
+            ['Uncached input', 'var(--design-color-primary)'],
+            ['Cache read', 'var(--design-color-window-blue)'],
+            ['Cache write', 'var(--design-color-warning)'],
+            ['Visible output', 'var(--design-color-window-rose)'],
+            ['Reasoning output', 'var(--design-color-window-violet)'],
           ]
         : [
             [
@@ -184,7 +184,7 @@ export function createCharts(options: {
                 : measure === 'cost'
                   ? 'Priced subtotal · USD'
                   : 'Usage events',
-              'var(--green)',
+              'var(--design-color-primary)',
             ],
           ];
     for (const [text, color] of entries) {

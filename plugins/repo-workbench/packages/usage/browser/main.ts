@@ -46,7 +46,7 @@ export interface UsageHost {
   refresh(): Promise<UsageData>;
   timezone(timezone: string): Promise<UsageData>;
   evidence(rows: UsageRow[], timezone: string): Promise<UsageRecord[]>;
-  export(filters: Filters): Promise<UsageRecord[]>;
+  export(filters: Filters): AsyncIterable<UsageRecord[]>;
   openTrace: (session: string) => void;
 }
 export function mountUsage(initial: UsageData, host?: UsageHost) {
@@ -487,15 +487,27 @@ export function mountUsage(initial: UsageData, host?: UsageHost) {
     page++;
     renderSessions(selected());
   });
-  element('export').addEventListener('click', () => {
+  const exportButton = element<HTMLButtonElement>('export');
+  exportButton.addEventListener('click', () => {
+    exportButton.disabled = true;
+    const exportFilters = filters();
+    const exportPrices = prices;
     void (async () => {
       try {
-        const records = host
-          ? await host.export(filters())
-          : selectRecords((snapshot as Snapshot).records, filters());
-        if (!disposed) download('codex-usage.csv', csv(records, prices), 'text/csv;charset=utf-8');
+        const parts = [csv([], exportPrices)];
+        const pages = host
+          ? host.export(exportFilters)
+          : [selectRecords((snapshot as Snapshot).records, exportFilters)];
+        for await (const records of pages) {
+          if (disposed) return;
+          if (records.length) parts.push('\r\n', csv(records, exportPrices, false));
+        }
+        if (!disposed) download('codex-usage.csv', parts, 'text/csv;charset=utf-8');
       } catch (error) {
-        if (!disposed) message(String(error), true);
+        if (!disposed)
+          message(`Export failed: ${error instanceof Error ? error.message : String(error)}`, true);
+      } finally {
+        exportButton.disabled = false;
       }
     })();
   });
@@ -602,10 +614,7 @@ export function mountUsage(initial: UsageData, host?: UsageHost) {
         update(data);
         message('Refreshed local usage logs.');
       } catch (e) {
-        message(
-          `Refresh failed: ${e instanceof Error ? e.message : String(e)}. Start with repo-workbench usage --serve.`,
-          true,
-        );
+        message(`Refresh failed: ${e instanceof Error ? e.message : String(e)}`, true);
       } finally {
         b.disabled = false;
       }

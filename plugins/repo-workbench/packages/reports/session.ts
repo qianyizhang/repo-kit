@@ -1,8 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { usageIndexPath, type ScanCache } from '../usage/scan.ts';
+import { discoverLogs, usageIndexPath, type ScanCache } from '../usage/scan.ts';
 import { selectRecords, type Snapshot, type UsageOverview } from '../usage/model.ts';
-import { overview, evidenceRecords } from '../usage/overview.ts';
+import { evidenceRecords } from '../usage/overview.ts';
 import { loadOverview, scanHistory, type HistoryResult } from './history.ts';
+import {
+  retainHistory,
+  readUsagePage,
+  readUsageRecords,
+  restoreSnapshot,
+  type RetainedSnapshot,
+} from './retained-history.ts';
 import { createTraceReader, readRecord, textBlock } from '../usage/trace-service.ts';
 import type { ReviewDocument } from '../session-review/src/model/contracts.ts';
 import { BUILD } from '../repo-canvas/src/model/build.ts';
@@ -18,7 +25,7 @@ import { immutable, RuntimeError } from '../../../mcp-app-runtime/src/definition
 type Context = {
   binding: Binding;
   roots: string[];
-  snapshot?: Snapshot;
+  snapshot?: RetainedSnapshot;
   overviews: Map<string, UsageOverview>;
   pending?: HistoryResult;
   refreshing: boolean;
@@ -30,6 +37,7 @@ type Context = {
   ready: Promise<void>;
   index: string;
 };
+const historyBudget = 128 * 1024 * 1024;
 
 export class ReportSession {
   #c: Context;
@@ -61,19 +69,23 @@ export class ReportSession {
       reader: () => Promise.reject(new Error('Report reader not initialized')),
       busy: false,
     };
-    c.reader = createTraceReader(() => {
+    c.reader = createTraceReader(async () => {
       this.assertOpen();
-      if (!c.snapshot)
-        throw new Error('Cached summary shown. History is still refreshing; try again shortly.');
-      return c.snapshot;
+      if (c.snapshot) return c.snapshot.metadata.sources;
+      const cached = c.overviews.values().next().value;
+      if (!cached)
+        throw new RuntimeError(
+          'unavailable',
+          'Wait for the usage summary to load before opening a trace.',
+        );
+      // Cache entries supply session metadata. Current root discovery authorizes the files.
+      const available = new Set(await discoverLogs(c.roots));
+      this.assertOpen();
+      return cached.sources.filter((source) => available.has(source.path));
     });
     this.#c = c;
     if (initial.snapshot) {
-      c.pending = {
-        snapshot: structuredClone(initial.snapshot),
-        overviews: ['Asia/Shanghai', 'UTC'].map((t) => overview(initial.snapshot!, t)),
-        timings: {},
-      };
+      this.setPending({ ...retainHistory(structuredClone(initial.snapshot)), timings: {} });
       this.adopt();
     } else this.startScan();
   }
@@ -102,33 +114,32 @@ export class ReportSession {
     c.ready = job.promise
       .then((result) => {
         if (this.#closed) return;
-        if (Buffer.byteLength(JSON.stringify(result)) > 128 * 1024 * 1024)
-          throw new RuntimeError(
-            'limit',
-            'Report exceeds its 128 MiB memory budget. Choose smaller log roots.',
-          );
-        const bytes = Buffer.byteLength(JSON.stringify(result));
-        this.#account(this.retainedBytes - this.#pendingBytes + bytes);
-        this.#pendingBytes = bytes;
-        c.pending = result;
+        this.setPending(result);
         c.timings = result.timings;
       })
       .catch((error: unknown) => {
-        if (!this.#closed) c.error = String(error);
+        if (!this.#closed) c.error = error instanceof Error ? error.message : String(error);
       })
       .finally(() => {
         if (!this.#closed) c.refreshing = false;
         if (this.#scan === job) this.#scan = undefined;
       });
   }
+  private setPending(result: HistoryResult) {
+    if (result.bytes > historyBudget)
+      throw new RuntimeError(
+        'limit',
+        'Report exceeds its 128 MiB memory budget. Choose smaller log roots.',
+      );
+    this.#account(this.retainedBytes - this.#pendingBytes + result.bytes);
+    this.#pendingBytes = result.bytes;
+    this.#c.pending = result;
+  }
   private adopt() {
     this.assertOpen();
     const c = this.#c;
     if (!c.pending) throw new Error(c.error ?? 'History is still refreshing. Try again shortly.');
-    const bytes = Buffer.byteLength(JSON.stringify(c.pending));
-    if (bytes > 128 * 1024 * 1024)
-      throw new RuntimeError('limit', 'Report exceeds its 128 MiB memory budget');
-    this.#snapshotBytes = bytes;
+    this.#snapshotBytes = this.#pendingBytes;
     c.snapshot = c.pending.snapshot;
     c.overviews = new Map(c.pending.overviews.map((o) => [o.timezone, o]));
     c.pending = undefined;
@@ -181,7 +192,7 @@ export class ReportSession {
       await c.ready;
       this.assertOpen();
       if (!c.pending) throw new Error(c.error ?? 'History is still refreshing');
-      const result = await publish(c.pending.snapshot);
+      const result = await publish(restoreSnapshot(c.pending.snapshot));
       this.assertOpen();
       this.adopt();
       c.binding = { ...c.binding, revision: c.binding.revision + 1 };
@@ -265,17 +276,28 @@ export class ReportSession {
       }
       if (request.action === 'evidence' || request.action === 'export') {
         if (!c.snapshot)
-          throw new Error('Cached summary shown. History is still refreshing; try again shortly.');
-        if (request.action === 'evidence') {
-          const ids = new Set(c.overviews.get(request.timezone)?.records.map((row) => row.id));
-          if (request.ids.some((id) => !ids.has(id)))
-            throw new Error('Evidence selection changed. Reopen it from the current summary.');
+          throw new RuntimeError(
+            'unavailable',
+            'Exact usage records are available after Refresh logs succeeds.',
+          );
+        if (request.action === 'export') {
+          const { records, nextPage } = readUsagePage(c.snapshot, request.page);
+          // A mixed session can have ordinary activity on a different page or outside the date filter.
+          const sessionHistory = c.overviews.get('UTC')!.records;
+          return publish({
+            records: selectRecords(records, request.filters, sessionHistory),
+            nextPage,
+          });
         }
+        const ids = new Set(c.overviews.get(request.timezone)?.records.map((row) => row.id));
+        if (request.ids.some((id) => !ids.has(id)))
+          throw new Error('Evidence selection changed. Reopen it from the current summary.');
         return publish({
-          records:
-            request.action === 'evidence'
-              ? evidenceRecords(c.snapshot, request.timezone, request.ids)
-              : selectRecords(c.snapshot.records, request.filters),
+          records: evidenceRecords(
+            readUsageRecords(c.snapshot, true),
+            request.timezone,
+            request.ids,
+          ),
         });
       }
       if (request.action === 'trace') {
@@ -301,7 +323,9 @@ export class ReportSession {
         return publish({ image });
       }
       if (request.action === 'select_usage') {
-        const snapshot = c.snapshot ?? c.overviews.get(request.filters.timezone);
+        const snapshot = c.snapshot
+          ? restoreSnapshot(c.snapshot)
+          : c.overviews.get(request.filters.timezone);
         if (!snapshot) throw new Error('Wait for this time zone to load before attaching context.');
         return publish(this.#selections.usage(snapshot, request.filters, request.ids));
       }

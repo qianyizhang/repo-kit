@@ -27,8 +27,8 @@ export const node = (tag: string, text = '', className = '') => {
 export const shortProject = (p: string) =>
   p.split(/[\\/]/).filter(Boolean).slice(-2).join('/') || p;
 export const share = (n: number | null) => (n === null ? '—' : (n * 100).toFixed(1) + '%');
-export function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+export function download(name: string, text: string | string[], type: string) {
+  const url = URL.createObjectURL(new Blob(typeof text === 'string' ? [text] : text, { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = name;

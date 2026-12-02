@@ -1,20 +1,15 @@
 :root {
-  font:
-    14px/1.5 -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
-  color-scheme: light;
-  --bg: #edf1ed;
-  --paper: #fff;
-  --soft: #f5f7f3;
-  --ink: #203a32;
-  --muted: #62776c;
-  --line: #d8e2d9;
-  --teal: #166c57;
-  --tint: #e5f2e9;
-  --red: #a6403c;
-  --blue: #526ea6;
+  font: var(--design-size-control) / var(--design-leading-control) var(--design-font-control);
+  --bg: var(--design-color-canvas);
+  --paper: var(--design-color-surface);
+  --soft: var(--design-color-subtle);
+  --ink: var(--design-color-ink);
+  --muted: var(--design-color-muted);
+  --line: var(--design-color-line);
+  --teal: var(--design-color-primary);
+  --tint: var(--design-color-wash);
+  --red: var(--design-color-danger);
+  --blue: var(--design-color-window-blue);
 }
 * {
   box-sizing: border-box;
@@ -44,7 +39,7 @@ select {
   font: inherit;
   color: inherit;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--design-radius-control);
   background: var(--paper);
 }
 button {
@@ -68,16 +63,21 @@ button[aria-pressed='true'] {
 }
 button.primary {
   background: var(--teal);
-  color: white;
+  color: var(--design-color-on-primary);
   border-color: var(--teal);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--design-color-primary-hover);
+  border-color: var(--design-color-primary-hover);
 }
 input,
 select {
   padding: 8px 10px;
   min-width: 0;
+  border-color: var(--design-color-control-border);
 }
 :focus-visible {
-  outline: 3px solid #69b399;
+  outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
 .row {
@@ -396,9 +396,9 @@ nav button[data-journey='investigate'] {
 .gap {
   margin: 12px 0;
   padding: 12px 14px;
-  border: 1px solid #dbc998;
+  border: 1px solid var(--design-color-warning);
   border-radius: 8px;
-  background: #fff9e9;
+  background: var(--design-color-warning-wash);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -523,26 +523,7 @@ dd {
 [hidden] {
   display: none !important;
 }
-html[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #15241d;
-  --paper: #203229;
-  --soft: #293c31;
-  --ink: #e1eee5;
-  --muted: #acc2b2;
-  --line: #40584a;
-  --teal: #94d8b2;
-  --tint: #31503d;
-  --red: #ffaba1;
-  --blue: #b0c2f5;
-}
-html[data-theme='dark'] button.primary {
-  color: #193d29;
-}
-html[data-theme='dark'] .gap {
-  background: #3b3828;
-  border-color: #6b6343;
-}
+
 @media (max-width: 700px) {
   body {
     padding: 0;

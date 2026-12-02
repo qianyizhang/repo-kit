@@ -5,8 +5,9 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { overviewSchema } from './contracts.ts';
-import type { Snapshot, UsageOverview } from '../usage/model.ts';
+import type { UsageOverview } from '../usage/model.ts';
 import type { ScanCache } from '../usage/scan.ts';
+import type { RetainedHistory } from './retained-history.ts';
 declare const WORKBENCH_BUNDLED: boolean;
 const zip = promisify(gzip),
   unzip = promisify(gunzip);
@@ -32,11 +33,7 @@ export async function saveOverview(directory: string, data: UsageOverview) {
   await writeFile(temporary, await zip(JSON.stringify(data)), { mode: 0o600, flag: 'wx' });
   await rename(temporary, target);
 }
-export type HistoryResult = {
-  snapshot: Snapshot;
-  overviews: UsageOverview[];
-  timings: Record<string, number>;
-};
+export type HistoryResult = RetainedHistory & { timings: Record<string, number> };
 export function scanHistory(roots: string[], index?: string, seed?: ScanCache) {
   const worker = new Worker(
     new URL(

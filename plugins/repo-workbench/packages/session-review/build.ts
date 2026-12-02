@@ -10,5 +10,5 @@ export async function renderReview(document: ReviewDocument): Promise<string> {
   }));
   const { js, css } = await bundle;
   const data = gzipSync(JSON.stringify(document)).toString('base64');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session review</title><style>${css}</style></head><body><div id="root"></div><script id="trace-data" type="application/octet-stream">${data}</script><script type="module">${js}</script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Session review</title><style>${css}</style></head><body><div id="root"></div><script id="trace-data" type="application/octet-stream">${data}</script><script type="module">${js}</script></body></html>`;
 }

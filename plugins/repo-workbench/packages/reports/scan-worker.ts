@@ -1,7 +1,7 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { z } from 'zod';
 import { loadIndex, saveIndex, scan, usageIndexPath, type ScanCache } from '../usage/scan.ts';
-import { overview } from '../usage/overview.ts';
+import { retainHistory } from './retained-history.ts';
 import { saveOverview } from './history.ts';
 const {
   roots,
@@ -23,13 +23,12 @@ const prior: ScanCache = new Map(cache);
 if (seed) prior.clear();
 const snapshot = await scan(roots, cache);
 const scanned = performance.now();
-const overviews = ['Asia/Shanghai', 'UTC'].map((timezone) => overview(snapshot, timezone));
+const history = retainHistory(snapshot);
 const summarized = performance.now();
 await saveIndex(index, cache, prior);
-await Promise.all(overviews.map((data) => saveOverview(index, data)));
+await Promise.all(history.overviews.map((data) => saveOverview(index, data)));
 parentPort!.postMessage({
-  snapshot,
-  overviews,
+  ...history,
   timings: {
     indexMs: loaded - start,
     scanMs: scanned - loaded,

@@ -373,6 +373,9 @@ async function discover(root: string, gaps: Gap[]): Promise<string[]> {
     return [];
   }
 }
+export async function discoverLogs(roots: string[], gaps: Gap[] = []): Promise<string[]> {
+  return [...new Set((await Promise.all(roots.map((root) => discover(root, gaps)))).flat())].sort();
+}
 export async function scan(
   roots: string[] = defaultRoots(),
   cache: ScanCache = new Map(),
@@ -391,9 +394,7 @@ export async function scan(
     reindexedFiles: 0,
     scannedBytes: 0,
   };
-  const files = [
-    ...new Set((await Promise.all(snapshot.roots.map((r) => discover(r, snapshot.gaps)))).flat()),
-  ].sort();
+  const files = await discoverLogs(snapshot.roots, snapshot.gaps);
   const parsed: Parsed[] = [];
   for (const path of files) {
     try {

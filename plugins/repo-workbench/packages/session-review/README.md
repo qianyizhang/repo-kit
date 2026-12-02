@@ -4,15 +4,15 @@ React frontend for recorded conversations and curated artifact review. Usage acc
 
 The ownership path is `trace` (source reading and normalization) → `ReviewDocument` (public contract) → `session-review` (presentation). The trace directory remains the active backend. `usage` serves local records and calls the review builder; it does not own a second trace renderer.
 
-| Home                | Responsibility                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| `src/app/`          | App shell, shared UI controls, URL state, context and source coverage                |
-| `src/model/`        | Document contracts, action grouping/classification, review signals and record access |
-| `src/conversation/` | Conversation overview and turn inspector                                             |
-| `src/actions/`      | Action list/cards, minimap, filters and source sequence                              |
-| `src/records/`      | Text loading, safe Markdown/code rendering, native tool content, images and metrics  |
-| `src/curation/`     | Authored stories, process maps, revision comparisons and evidence inspection         |
-| `src/styles.css`    | Shared visual system and semantic event palette                                      |
+| Home                | Responsibility                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/app/`          | App shell, shared UI controls, URL state, context and source coverage                                        |
+| `src/model/`        | Document contracts, action grouping/classification, review signals and record access                         |
+| `src/conversation/` | Conversation overview and turn inspector                                                                     |
+| `src/actions/`      | Action list/cards, minimap, filters and source sequence                                                      |
+| `src/records/`      | Text loading, safe Markdown/code rendering, native tool content, images and metrics                          |
+| `src/curation/`     | Authored stories, process maps, revision comparisons and evidence inspection                                 |
+| `src/styles.css`    | Session Review layout and event colors using [shared app tokens](../../../mcp-app-runtime/design/tokens.css) |
 
 Features depend on the model and shared record presentation. ESLint prevents model imports of React and presentation modules. React Hooks rules check the review frontend. Keep direct imports between owning files; do not add forwarding files or a parallel renderer.
 

@@ -266,7 +266,7 @@ export function startServer(
         } catch (error) {
           response
             .writeHead(error instanceof RuntimeError && error.code === 'busy' ? 409 : 500)
-            .end(String(error));
+            .end(error instanceof Error ? error.message : String(error));
         }
 
         return;

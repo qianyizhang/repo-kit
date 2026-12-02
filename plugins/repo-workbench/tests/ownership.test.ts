@@ -158,7 +158,7 @@ void test('one-row and one-event selections fit a small shared budget amid unrel
   snapshot.records = snapshot.records.filter(
     (record) => record === row || bucketId(record, filters.timezone) !== selectedBucket,
   );
-  const trace = (await createTraceReader(() => snapshot)('parent'))!.data;
+  const trace = (await createTraceReader(() => snapshot.sources)('parent'))!.data;
   const thread = trace.threads.find((candidate) => candidate.id === row.session)!;
   const turn = thread.turns.find((candidate) => candidate.events.some((event) => event.body))!;
   const event = turn.events.find((candidate) => candidate.body)!;

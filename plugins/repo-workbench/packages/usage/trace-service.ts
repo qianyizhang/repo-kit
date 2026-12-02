@@ -4,11 +4,13 @@ import { normalizeSessionFile, sessionTrace, readSessionBody } from '../trace/js
 import type { ReviewDocument } from '../session-review/src/model/contracts.ts';
 import type { Snapshot } from './model.ts';
 /** Shared lazy reader for HTTP and MCP; only indexed sessions are addressable. */
-export function createTraceReader(snapshot: () => Snapshot) {
+export function createTraceReader(
+  sourcesForSnapshot: () => Snapshot['sources'] | Promise<Snapshot['sources']>,
+) {
   let traceCache: { key: string; promise: Promise<{ data: ReviewDocument }> } | undefined;
   return async function fullTrace(session: string) {
     const canonical = new Map<string, Snapshot['sources'][number]>();
-    for (const source of snapshot().sources) {
+    for (const source of await sourcesForSnapshot()) {
       if (!source.session) continue;
       const prior = canonical.get(source.session);
       if (!prior || source.bytes > prior.bytes) canonical.set(source.session, source);

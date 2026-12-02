@@ -46,9 +46,10 @@ async function bundle(entry: string, platform: 'browser' | 'node', name?: string
   return chunk.code;
 }
 const app = await bundle('src/app.ts', 'browser');
+const designTokens = await readFile(resolve(root, '../mcp-app-runtime/design/tokens.css'), 'utf8');
 const styles = await readFile(resolve(root, 'src/styles.css'), 'utf8');
 const html = (await readFile(resolve(root, 'src/app.html'), 'utf8'))
-  .replace('/* STYLES */', () => styles)
+  .replace('/* STYLES */', () => designTokens + styles)
   .replace('/* SCRIPT */', () => app.replace(/<\/script/gi, '<\\/script'));
 await writeFile(resolve(root, 'dist/app.html'), html);
 await bundle('src/server.ts', 'node', 'server.mjs');

@@ -40,7 +40,7 @@ void test('compressed history preserves totals, deduplication, decoded provenanc
   const trace = await normalizeSessionFile(path, 'parent', 'Main', { lazyBodies: true });
   const event = trace.turns.flatMap((t) => t.events).find((e) => e.body)!;
   assert.equal((await readSessionBody(trace, event)).text, 'PRIVATE_PROMPT_SENTINEL');
-  const selected = await createTraceReader(() => loaded)('parent');
+  const selected = await createTraceReader(() => loaded.sources)('parent');
   assert.ok(selected?.data.threads.length);
   await writeFile(
     path,

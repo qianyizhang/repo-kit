@@ -68,16 +68,16 @@ export function overview(snapshot: Snapshot, timezone: string): UsageOverview {
 }
 
 export function evidenceRecords(
-  snapshot: Snapshot,
+  newestFirst: Iterable<UsageRecord>,
   timezone: string,
   ids: string[],
 ): UsageRecord[] {
   const selected = new Set(ids);
   // The dashboard's summaries contain complete counts; only the latest 100 source records are delivered.
   const rows: UsageRecord[] = [];
-  for (let i = snapshot.records.length - 1; i >= 0 && rows.length < 100; i--) {
-    const record = snapshot.records[i];
+  for (const record of newestFirst) {
     if (selected.has(bucketId(record, timezone))) rows.push(record);
+    if (rows.length === 100) break;
   }
   return rows;
 }

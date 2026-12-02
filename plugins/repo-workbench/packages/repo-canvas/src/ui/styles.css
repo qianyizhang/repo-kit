@@ -1,86 +1,33 @@
-/* Semantic theme roles; the MCP host supplies data-theme. Standalone follows the OS. */
+@import '../../../../../mcp-app-runtime/design/tokens.css';
+
+/* Canvas roles used by the map, editors and proposal review. */
 :root {
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  font-family: var(--design-font-control);
   font-size: 13px;
   font-synthesis: none;
-  color-scheme: dark;
-  --canvas: #20211f;
-  --surface: #292b27;
-  --subtle: #30332e;
-  --ink: #e8e9e2;
-  --muted: #b3b9ae;
-  --line: #454b40;
-  --mint: #6ec2a1;
-  --accent: #6ec2a1;
-  --on-accent: #14251d;
-  --wash: #253d31;
-  --accent-hover: #84d1b1;
-  --code-keyword: #cf8de3;
-  --positive-ink: #b9d0ab;
-  --warning-ink: #dfbc86;
-  --warning-bg: #403425;
-  --error-ink: #f3a79e;
-  --error-bg: #472a28;
-  --error-border: #6f5045;
-  --edge: #9eb0aa;
-  --grid: #454b4050;
-  --focus-wash: #8eb39a24;
+  --canvas: var(--design-color-canvas);
+  --surface: var(--design-color-surface);
+  --subtle: var(--design-color-subtle);
+  --ink: var(--design-color-ink);
+  --muted: var(--design-color-muted);
+  --line: var(--design-color-line);
+  --mint: var(--design-color-primary);
+  --accent: var(--design-color-primary);
+  --on-accent: var(--design-color-on-primary);
+  --wash: var(--design-color-wash);
+  --accent-hover: var(--design-color-primary-hover);
+  --code-keyword: var(--design-color-window-violet);
+  --positive-ink: var(--design-color-primary);
+  --warning-ink: var(--design-color-warning);
+  --warning-bg: var(--design-color-warning-wash);
+  --error-ink: var(--design-color-danger);
+  --error-bg: var(--design-color-danger-wash);
+  --edge: var(--design-color-control-border);
+  --error-border: color-mix(in oklab, var(--error-ink) 45%, var(--error-bg));
+  --grid: color-mix(in oklab, var(--edge) 30%, transparent);
+  --focus-wash: color-mix(in oklab, var(--accent) 14%, transparent);
   color: var(--ink);
   background: var(--canvas);
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-  --canvas: #f4f5f1;
-  --surface: #ffffff;
-  --subtle: #e9ede5;
-  --ink: #222c25;
-  --muted: #526157;
-  --line: #c3cec1;
-  --mint: #246b51;
-  --accent: #246b51;
-  --on-accent: #ffffff;
-  --accent-hover: #19533e;
-  --wash: #e0eee4;
-  --code-keyword: #78439a;
-  --positive-ink: #355f33;
-  --warning-ink: #755016;
-  --warning-bg: #faf0dc;
-  --error-ink: #9e3026;
-  --error-bg: #fce8e5;
-  --error-border: #d6a29a;
-  --edge: #586d61;
-  --grid: #b3c1b380;
-  --focus-wash: #246b5124;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --canvas: #f4f5f1;
-    --surface: #ffffff;
-    --subtle: #e9ede5;
-    --ink: #222c25;
-    --muted: #526157;
-    --line: #c3cec1;
-    --mint: #246b51;
-    --accent: #246b51;
-    --on-accent: #ffffff;
-    --accent-hover: #19533e;
-    --wash: #e0eee4;
-    --code-keyword: #78439a;
-    --positive-ink: #355f33;
-    --warning-ink: #755016;
-    --warning-bg: #faf0dc;
-    --error-ink: #9e3026;
-    --error-bg: #fce8e5;
-    --error-border: #d6a29a;
-    --edge: #586d61;
-    --grid: #b3c1b380;
-    --focus-wash: #246b5124;
-  }
 }
 * {
   box-sizing: border-box;
@@ -1520,12 +1467,12 @@ summary:focus-visible {
   margin-bottom: 12px;
 }
 .note-card.risk {
-  border-left-color: #d65d65;
-  background: color-mix(in srgb, #d65d65 8%, var(--surface));
+  border-left-color: var(--error-ink);
+  background: color-mix(in srgb, var(--error-ink) 8%, var(--surface));
 }
 .note-card.warning {
   border-left-color: var(--warning-ink);
-  background: color-mix(in srgb, #e4c266 7%, var(--surface));
+  background: color-mix(in srgb, var(--warning-ink) 7%, var(--surface));
 }
 .note-card header,
 .note-card footer,
@@ -1756,7 +1703,7 @@ input[type='checkbox'] {
   gap: 8px;
 }
 .source-diff section:first-child {
-  border-left: 2px solid #d65d65;
+  border-left: 2px solid var(--error-ink);
 }
 .source-diff section:last-child {
   border-left: 2px solid var(--accent);

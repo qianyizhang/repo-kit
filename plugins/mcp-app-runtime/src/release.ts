@@ -23,6 +23,7 @@ export async function sharedFingerprint(): Promise<string> {
   const root = resolve(import.meta.dirname, "..");
   const entries = [
     ...(await files(root, "src")),
+    "design/tokens.css",
     ...(await files(root, sharedDiagnostics)),
     "package.json",
     "package-lock.json",

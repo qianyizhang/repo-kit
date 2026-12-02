@@ -99,7 +99,8 @@ let sending = false;
 let composerRevision = 0;
 let stopPolling: (() => void) | undefined;
 let refreshPromise: Promise<ReportOutput<'refresh'>['snapshot']> | undefined;
-let cachedAt = '';
+const connectedStatus = 'Connected · Recorded usage, not billing';
+let usageStatus = connectedStatus;
 const lifetime = { signal: app.signal };
 let statusOwner: 'connection' | 'discussion' = 'connection';
 function message(text: string, owner: typeof statusOwner = 'connection') {
@@ -264,6 +265,8 @@ async function openTrace(id: string) {
 const currentTimezone = () =>
   timezoneSchema.parse((document.querySelector('#timezone') as HTMLSelectElement).value);
 function refreshMessage(text: string, error = false) {
+  usageStatus = text;
+  if (session) return;
   // Background completion must not erase an explicit send's outcome or retry information.
   if (!sending && statusOwner !== 'discussion') message(text);
   else if (error) {
@@ -281,7 +284,7 @@ function refreshOverview() {
     const updated = await call({ action: 'refresh', timezone: currentTimezone() });
     if (closed || binding?.contextId !== contextId) throw new Error('Report context changed.');
     binding = updated.binding;
-    if (!session) refreshMessage('Connected · Recorded usage, not billing');
+    refreshMessage(connectedStatus);
     return updated.snapshot;
   })().finally(() => {
     if (refreshPromise === pending) refreshPromise = undefined;
@@ -364,17 +367,27 @@ function receiveToolResult(result: import('@modelcontextprotocol/sdk/types.js').
             })
           ).records;
         },
-        async export(filters) {
-          return (await call({ action: 'export', filters })).records;
+        async *export(filters) {
+          const revision = binding;
+          const interaction = crypto.randomUUID();
+          let page: number | null = 0;
+          while (page !== null) {
+            if (binding !== revision)
+              throw new Error('Report changed during export. Select Export CSV to retry.');
+            const result: ReportOutput<'export'> = await call(
+              { action: 'export', filters, page },
+              interaction,
+            );
+            page = result.nextPage;
+            yield result.records;
+          }
         },
       });
       view('usage');
-      cachedAt = new Date(value.snapshot.generatedAt).toLocaleString();
-      message(
-        value.refreshing
-          ? `Cached summary · ${cachedAt} · Refreshing history…`
-          : 'Connected · Recorded usage, not billing',
-      );
+      usageStatus = value.refreshing
+        ? `Cached summary · ${new Date(value.snapshot.generatedAt).toLocaleString()} · Refreshing history…`
+        : connectedStatus;
+      message(usageStatus);
       status.title = `Repo Workbench ${VERSION} · build ${BUILD}\nPanel load: ${Math.round(performance.now() - started)} ms\n${JSON.stringify(value.timings ?? {})}`;
       if (value.refreshing) watchRefresh(binding.contextId);
     }
@@ -388,7 +401,7 @@ back.onclick = () => {
   unmount();
   session = undefined;
   view('usage');
-  message('Connected · Recorded usage, not billing');
+  message(usageStatus);
   back.hidden = true;
 };
 question.oninput = () => {

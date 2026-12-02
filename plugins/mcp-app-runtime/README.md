@@ -29,3 +29,9 @@
 - **Source owner** · [MCP App skill shared sources](../../skills/mcp-app/assets/shared) for files, masking and caller identity. Plugin builds bundle them and fingerprint their inputs.
 - **Generated starter** · Independent copied source and dependencies. Keeps 250 browser and 500 server events. Preserves explicit capture and caller scope. Starter CI checks behavior. Skill lock checks integrity.
 - **Native fixture** · `tests/host-client.ts` provides test-only host identity for both plugin suites.
+
+## Shared app design
+
+- [Design tokens](design/tokens.css) adapt the Little Clarity palette and typography in Saul’s `design/tokens.md` at `bc6e18e`. Repo-kit owns the shared stylesheet. The additional control border distinguishes editable fields from adjacent surfaces in both themes.
+- Both plugins bundle the stylesheet into their offline assets. Standalone views follow the system scheme. An embedded app honors the host setting when supplied. Each app owns semantic roles for its data and states.
+- Run `npm run design:check` from either plugin. This adapts Saul’s token-use check to CSS, HTML styles and JavaScript/TypeScript strings, and checks the shared text and control contrast pairs in both schemes. Both plugin CI checks run it.

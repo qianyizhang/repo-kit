@@ -1,7 +1,8 @@
 import { gzipSync, zstdCompressSync } from 'node:zlib';
 import { z } from 'zod';
 import { eventSchema } from '../../../mcp-app-runtime/src/events.ts';
-import { scan } from '../../packages/usage/scan.ts';
+import { bindingSchema } from '../../packages/reports/contracts.ts';
+import { scan, usageIndexPath } from '../../packages/usage/scan.ts';
 import { render, runtime } from '../../packages/usage/build.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { HostTestClient as Client } from '../../../mcp-app-runtime/tests/host-client.ts';
@@ -190,6 +191,43 @@ test('usage to trace, lazy source, frozen discussion, refresh, theme and teardow
   expect(errors).toEqual([]);
 });
 
+test('embedded CSV downloads all pages as one file', async ({ page }) => {
+  const root = resolve(temp, 'paged-export.jsonl');
+  const timestamp = '2026-10-10T08:00:00.000Z';
+  const rows = [
+    { type: 'session_meta', payload: { id: 'paged-export', timestamp, cwd: '/fixture' } },
+    ...Array.from({ length: 4100 }, (_, i) => ({
+      type: 'token_usage_record',
+      timestamp,
+      payload: {
+        thread_id: 'paged-export',
+        response_id: String(i).padStart(4, '0'),
+        usage: { input_tokens: 100, output_tokens: 10 },
+      },
+    })),
+  ];
+  await writeFile(root, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+  const result = await client.callTool({ name: 'usage_open', arguments: { roots: [root] } });
+  const pages: number[] = [];
+  await openHost(page, result, false, (params) => {
+    const request = params.arguments?.request as { action?: string; page: number };
+    if (request?.action === 'export') pages.push(request.page);
+    return Promise.resolve();
+  });
+  const app = page.frameLocator('iframe');
+  await expect(app.locator('#report-status')).toContainText('Connected');
+  const download = page.waitForEvent('download');
+  await app.getByRole('button', { name: 'Export CSV', exact: true }).click();
+  const csv = await readFile(await (await download).path(), 'utf8');
+  const lines = csv.split('\r\n');
+  expect(pages).toEqual([0, 1]);
+  expect(lines[0]).toMatch(/^"timestamp",/);
+  expect(lines).toHaveLength(4101);
+  expect(lines.slice(1).map((line) => Number(line.split(',').at(-1)?.slice(1, -1)))).toEqual(
+    Array.from({ length: 4100 }, (_, i) => i + 2),
+  );
+});
+
 test('malformed decoded report data is rejected before mounting usage', async ({ page }) => {
   const result = await client.callTool({ name: 'usage_open', arguments: { roots: [logs] } });
   await openHost(page, result, false, undefined, undefined, (response) => ({
@@ -234,6 +272,12 @@ test('cached summary renders before refresh finishes and retains filters and dis
   expect(actions).not.toContain('evidence');
   expect(actions).not.toContain('export');
   await page.screenshot({ path: 'test-results/reports-cached.png' });
+  await app.getByRole('row', { name: 'Inspect session parent', exact: true }).click();
+  await expect(app.locator('#evidence')).toContainText('Exact usage records are available');
+  await app.getByRole('link', { name: /Open full trace/ }).click();
+  await expect(app.locator('#report-status')).toContainText('Trace · parent');
+  await app.locator('#report-back').click();
+  await expect(app.locator('#report-status')).toContainText('Cached summary');
   release();
   await expect(app.locator('#report-status')).toContainText('Connected');
   await expect(app.locator('#search')).toHaveValue('parent');
@@ -243,6 +287,43 @@ test('cached summary renders before refresh finishes and retains filters and dis
   await app.locator('#sessions tbody tr').first().click();
   await expect(app.locator('#evidence .record').first()).toBeVisible();
   expect(actions).toContain('evidence');
+});
+
+test('returning from a cached trace preserves a refresh failure until retry succeeds', async ({
+  page,
+}) => {
+  const root = resolve(temp, 'refresh-failure');
+  await mkdir(root);
+  await createFixture(root);
+  const open = () => client.callTool({ name: 'usage_open', arguments: { roots: [root] } });
+  const seed = await open();
+  await client.callTool({
+    name: 'report_app',
+    arguments: {
+      contextId: bindingSchema.parse(seed.structuredContent).contextId,
+      expectedRevision: 0,
+      request: { action: 'refresh' },
+    },
+  });
+  const manifest = resolve(
+    usageIndexPath([root], resolve(temp, 'cache/repo-workbench/usage')),
+    'manifest.json',
+  );
+  await rm(manifest);
+  await mkdir(manifest);
+  await openHost(page, await open());
+  const app = page.frameLocator('iframe');
+  const status = app.locator('#report-status');
+  await expect(status).toContainText('Use Refresh logs to retry');
+  await app.getByRole('row', { name: 'Inspect session parent', exact: true }).click();
+  await app.getByRole('link', { name: /Open full trace/ }).click();
+  await expect(status).toContainText('Trace · parent');
+  await app.locator('#report-back').click();
+  await expect(status).toContainText('Use Refresh logs to retry');
+  await rm(manifest, { recursive: true });
+  await app.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+  await app.getByRole('button', { name: 'Refresh logs' }).click();
+  await expect(status).toContainText('Connected');
 });
 
 test('late message acceptance preserves a newer draft and attachment choice', async ({ page }) => {
@@ -415,17 +496,24 @@ test('report filters recover by keyboard and placeholders remain readable in bot
         return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
       };
       return inputs.map((input) => {
-        const foreground = luminance(getComputedStyle(input, '::placeholder').color);
         let surface: Element | null = input;
         while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)')
           surface = surface.parentElement;
         const background = luminance(getComputedStyle(surface!).backgroundColor);
-        return (
-          (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
-        );
+        const contrast = (color: string) => {
+          const foreground = luminance(color);
+          return (
+            (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
+          );
+        };
+        return {
+          placeholder: contrast(getComputedStyle(input, '::placeholder').color),
+          border: contrast(getComputedStyle(input).borderTopColor),
+        };
       });
     });
-    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+    expect(Math.min(...ratios.map((ratio) => ratio.placeholder))).toBeGreaterThanOrEqual(4.5);
+    expect(Math.min(...ratios.map((ratio) => ratio.border))).toBeGreaterThanOrEqual(3);
     for (const width of [1440, 740, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       expect(await app.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(

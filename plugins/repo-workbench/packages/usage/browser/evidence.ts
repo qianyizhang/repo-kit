@@ -140,7 +140,7 @@ export function createEvidenceDrawer(options: {
       })
       .catch((error: unknown) => {
         if (isOpen && current === generation) {
-          loading.textContent = String(error);
+          loading.textContent = error instanceof Error ? error.message : String(error);
           loading.className = 'error';
         }
       });

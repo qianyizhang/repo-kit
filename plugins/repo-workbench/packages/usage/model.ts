@@ -112,11 +112,15 @@ export function dateKey(at: string, timezone: string): string {
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
-export function selectRecords<T extends UsageRow>(records: T[], filters: Filters): T[] {
+export function selectRecords<T extends UsageRow>(
+  records: T[],
+  filters: Filters,
+  sessionHistory: UsageRow[] = records,
+): T[] {
   const autoReview = new Set<string>();
   if (filters.ignoreAutoReview) {
     const ordinary = new Set<string>();
-    for (const r of records)
+    for (const r of sessionHistory)
       (r.model === 'codex-auto-review' ? autoReview : ordinary).add(r.session);
     for (const session of ordinary) autoReview.delete(session);
   }
@@ -208,14 +212,15 @@ export function parsePrices(value: unknown): Prices {
   }
   return result;
 }
-export function csv(records: UsageRecord[], prices: Prices): string {
+export function csv(records: UsageRecord[], prices: Prices, includeHeader = true): string {
   const cell = (value: string | number | null) => {
     let s = String(value ?? '');
     if (/^[=+@\-\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replaceAll('"', '""') + '"';
   };
-  const rows: (string | number | null)[][] = [
-    [
+  const rows: (string | number | null)[][] = [];
+  if (includeHeader)
+    rows.push([
       'timestamp',
       'session',
       'model',
@@ -230,8 +235,7 @@ export function csv(records: UsageRecord[], prices: Prices): string {
       'method',
       'source',
       'line',
-    ],
-  ];
+    ]);
   for (const r of records)
     rows.push([
       r.at,

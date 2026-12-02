@@ -79,7 +79,7 @@ npx --no-install repo-workbench setup --scope repo
 
 | Check                                                                              | Evidence                                                                                                                            |
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`                                                                    | Format, lint, types, build and synthetic/unit tests                                                                                 |
+| `npm run check`                                                                    | Shared design tokens, format, lint, types, build and synthetic/unit tests                                                           |
 | `npm run test:browser`                                                             | Built assets in real browser journeys. On this Mac, use approved execution outside the restricted sandbox with disposable profiles. |
 | `npm run test:package`                                                             | Fresh consumer install with scripts disabled, CLI/MCP, two maps and export                                                          |
 | `REPO_WORKBENCH_CODEX_BIN=/absolute/path/to/codex node --test tests/codex.test.ts` | Opt-in native configuration precedence, catalog isolation and rediscovery. Disposable config and no model turn.                     |

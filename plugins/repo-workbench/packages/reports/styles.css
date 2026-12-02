@@ -8,7 +8,8 @@
   background: var(--panel);
   color: var(--ink);
   border-bottom: 1px solid var(--border);
-  font: 13px/1.5 system-ui;
+  font: 13px / var(--design-leading-control) var(--design-font-control);
+  accent-color: var(--accent);
 }
 .report-connection,
 #report-tools,
@@ -29,15 +30,20 @@
   padding: 8px;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 5px;
+  border: 1px solid var(--design-color-control-border);
+  border-radius: var(--design-radius-control);
 }
 #report-toolbar button {
   font: inherit;
   padding: 7px 10px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--design-radius-control);
+  color: var(--ink);
+  background: var(--panel);
   cursor: pointer;
+}
+#report-toolbar button:hover:not(:disabled) {
+  background: var(--hover);
 }
 #report-toolbar button:disabled {
   opacity: 0.5;

@@ -32,7 +32,7 @@
 - **Interaction state** · Independent drafts, runs and focus survive updates. Overlapping domain operations are blocked. Teardown/disconnect stops observation and ignores stale results while preserving captured cleanup acknowledgment.
 - **Diagnostics** · Recovery beside the missing evidence. App info (ⓘ) shows build, host, capabilities and tools. The fixture catalog uses bundled registrations. Log location and write health require live mode.
 - **Closure** · Export before closure or explicitly skip. Download requests do not prove receipt. The host removes the panel.
-- **Appearance** · Paper/ink roles, teal actions, system fonts, visible focus and host theme. Narrow navigation can scroll. The diagram and content fit the panel. Use direction labels and event kinds alongside color.
+- **Appearance** · The shared Little Clarity palette supplies the page, text, actions and focus colors in both themes. Narrow navigation can scroll. The diagram and content fit the panel. Use direction labels and event kinds alongside color.
 
 ## Owners
 
