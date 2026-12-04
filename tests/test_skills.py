@@ -477,11 +477,10 @@ module.sync(Path(sys.argv[2]), Path(sys.argv[3]), apply=True)
             for path in expected:
                 if path not in lock.get("adaptations", {}):
                     self.assertEqual(expected[path], actual[path])
-        manual = ("retro", "improve-codebase-architecture")
-        for name in manual:
-            self.assertIn(b"allow_implicit_invocation: false", content[f"{name}/agents/openai.yaml"])
-        for name in set(lock["skills"]) - set(MODULE.UPSTREAM_SKILLS):
-            self.assertNotIn(b"allow_implicit_invocation: false", content[f"{name}/agents/openai.yaml"])
+        manual = {"retro", "improve-codebase-architecture", "reframe", "reframe-batch"}
+        for name in manual | (set(lock["skills"]) - set(MODULE.UPSTREAM_SKILLS)):
+            metadata = content[f"{name}/agents/openai.yaml"]
+            self.assertEqual(b"allow_implicit_invocation: false" in metadata, name in manual, name)
 
 
 if __name__ == "__main__":

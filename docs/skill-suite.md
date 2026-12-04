@@ -53,5 +53,5 @@ python3.12 -m unittest discover -s tests -p 'test_skills.py' -v
 
 ## Invocation and repository bindings
 
-- **Explicit invocation** · `retro` and `improve-codebase-architecture`. Other skills apply by task.
+- **Explicit invocation** · Codex skills with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` require a user invocation.
 - **Authority** · Local contracts, language, tests and decisions govern repository bindings. Record host-specific invocation exceptions in the lock. [Reconcile main](../skills/reconcile-main/SKILL.md) keeps local and remote authority separate.
