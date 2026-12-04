@@ -1,6 +1,6 @@
 ---
 name: finish-work
-description: Review and close a completed work slice, fixing supported findings and committing when requested. Use for end-of-slice cleanup or review-before-commit; broader cleanup and feature work stay separate.
+description: Review a completed change when the user or repository asks for final review, or when closeout must reconcile a migration, multiple affected consumers, unrelated staged changes, or incomplete verification. Leave routine small edits to normal repository checks.
 ---
 
 # Finish work
@@ -72,13 +72,13 @@ a qualified checkpoint needs repository policy or existing user authorization.
 Repeated findings in one boundary call for targeted investigation, not unlimited
 polish passes.
 
-Commit only when requested; otherwise hand off the reviewed diff. For an authorized
-commit, inspect fresh status, stage owned changes and review the complete candidate
-for unintended files, secrets, missing dependencies and
-stale claims. Preserve unrelated staging. When partial staging or shared changes
-make the candidate uncertain, use existing candidate tooling or a scoped index
-and disposable export; a passing shared checkout can hide excluded dependencies.
-Report dependencies outside authorization rather than adopting them.
+Follow the applicable delivery policy. If committing, inspect fresh status, stage
+only the reviewed changes and check the complete candidate for unintended files,
+secrets, missing dependencies and stale claims. Preserve unrelated staging. When
+partial staging or shared changes make the candidate uncertain, use existing
+candidate tooling or a scoped index and disposable export; a passing shared
+checkout can hide excluded dependencies. Report dependencies outside authorization
+rather than adopting them.
 
 Use normal hooks; inspect hook edits and refresh affected checks. Verify the
 commit matches the reviewed candidate and inspect remaining status. This skill
