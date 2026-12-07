@@ -8,6 +8,9 @@
     "writing-for-agents/SKILL.md": "Use Codex invocation policy for manual skills while retaining the upstream mechanics reference."
   },
   "files": {
+    "antigravity-handoff/SKILL.md": "96016c88f33d0e041997faba163e1a472ff3bece82fd761417c4149888f3a6c4",
+    "antigravity-handoff/agents/openai.yaml": "be97ae33560679f188e0e1829e25d67c7a388680865afd33c7afcddad5acd6d3",
+    "antigravity-handoff/scripts/handoff.py": "46b0b906cb2c2fc23dcc49a180f573dfd1ac2785c9adce703a565e2d8ccead60",
     "codebase-design/DEEPENING.md": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
     "codebase-design/DESIGN-IT-TWICE.md": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
     "codebase-design/SKILL.md": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
@@ -141,7 +144,8 @@
     "socratic-tutor",
     "r2-object-backup",
     "reframe",
-    "reframe-batch"
+    "reframe-batch",
+    "antigravity-handoff"
   ],
   "upstream": {
     "files": {

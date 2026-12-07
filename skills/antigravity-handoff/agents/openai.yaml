@@ -1,0 +1,5 @@
+interface:
+  display_name: "Antigravity Handoff"
+  short_description: "Resume work from a stalled Antigravity session"
+policy:
+  allow_implicit_invocation: false
