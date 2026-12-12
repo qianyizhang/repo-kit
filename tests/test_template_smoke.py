@@ -167,7 +167,9 @@ class CopierTemplateSmokeTest(unittest.TestCase):
         cwd = self.temp_root
         version = tomllib.loads((self.source / "pyproject.toml").read_text())["project"]["version"]
         self.assertEqual(run(self.cli, "--version", cwd=cwd).stdout.strip(), f"repo-kit {version}")
-        run(self.python, "-I", "-m", "repo_kit", "check", "--help", cwd=cwd)
+        help_text = run(self.python, "-I", "-m", "repo_kit", "check", "docs", "--help", cwd=cwd)
+        self.assertIn("usage: repo-kit check docs ", help_text.stdout)
+        self.assertIn("usage: repo-kit check sizes ", run(self.cli, "check", "sizes", "--help", cwd=cwd).stdout)
         fixture = self.source / "tests/fixtures/issue_queue.json"
         result = run(
             self.cli, "issues", "next", "--fixture", str(fixture), "--now", "2026-10-30T12:00:00Z", "--json", cwd=cwd

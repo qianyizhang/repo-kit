@@ -10,6 +10,8 @@ from typing import NamedTuple
 from . import instructions, skills
 from .revision import INSTRUCTION_PATHS, SKILL_PATHS, source
 
+COMMANDS = ("status", "diff", "sync")
+
 
 class Bundle(NamedTuple):
     label: str
@@ -48,9 +50,12 @@ def run_bundles(command: str, bundles: list[Bundle], snapshot: Path, revision: s
     return success
 
 
-def main(argv: list[str] | None = None, *, kit: Path | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("status", "diff", "sync"))
+def main(argv: list[str] | None = None, *, kit: Path | None = None, command: str | None = None) -> int:
+    parser = argparse.ArgumentParser(prog=f"repo-kit {command}" if command else None, description=__doc__)
+    if command is None:
+        parser.add_argument("command", choices=COMMANDS)
+    else:
+        parser.set_defaults(command=command)
     parser.add_argument("--bundle", choices=("instructions", "skills"), help="Select one bundle (default: both)")
     parser.add_argument("--revision", default="HEAD")
     parser.add_argument("--codex-home", type=Path, default=Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex"))

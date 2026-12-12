@@ -633,8 +633,8 @@ def run(repo_root: Path, file_args: list[str] | None = None) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check repository documentation and bindings.")
+def main(argv: list[str] | None = None, *, root: Path | None = None, prog: str | None = None) -> int:
+    parser = argparse.ArgumentParser(prog=prog, description="Check repository documentation and bindings.")
     parser.add_argument("files", nargs="*", help="Markdown paths. Global checks always run.")
     args = parser.parse_args(argv)
     return run((root or Path.cwd()).resolve(), args.files)

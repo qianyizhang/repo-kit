@@ -4,9 +4,18 @@ A repository can adopt one command without adopting the governance template. The
 
 ## First pilot · 12 December 2026
 
-- **Source** · Repo-kit `54cb94f54f6c5ccd586c6b5c5fae90d76eac9508`, version `0.1.0`. Wheel SHA-256 `dcadc3b488ada3bc5c056e4b5d5d56398e9d3cca6a4151be08e89559a144fbbe`.
+- **Source** · Repo-kit `54cb94f54f6c5ccd586c6b5c5fae90d76eac9508`, version `0.1.0`. The [release record](wheel-releases.toml) holds the reviewed SHA-256 and consumer adoption commits.
 - **Consumer** · Local med-assets commit `4a40d816cc13ddf1c37d8985b04118db9f46c740` on `codex/ultrasound-bmode-campaign`. The five-file change passed fresh locked installation and CI in a disposable LFS-pointer clone. The same patch passed `make size-check BASE=HEAD^` and `make ci` on the final commit. An unavailable ref produced a nonblocking diagnostic.
 - **Limits** · Local verification only. No publication, hosted CI or exhaustive asset-byte check. The pilot has no Copier baseline.
+
+## Check local wheel adoption
+
+From the repo-kit root run `python3.12 .codex/skills/maintain-repo-kit/scripts/survey.py`. The wheel table covers sibling checkouts with root or isolated uv projects. Use `--consumer-parent PATH` for a different directory. Copier history is surveyed separately.
+
+- **Current** · The exact pin, tracked wheel, reviewed SHA-256, lock path and hash, and local installed version agree with the latest adopted release. The survey reads Unix `.venv` metadata and checks for the CLI file. It never runs consumer code or installs packages.
+- **Outdated** · An older recorded wheel still agrees with its own hash, lock and installation. This is advisory. An unreleased source version does not change the comparison.
+- **Incomplete** · Missing or conflicting evidence returns a nonzero exit. Inspect the affected row before updating. Only checkouts present under the selected parent are in scope.
+- **Lifecycle** · The wheel table skips stalled, deprecated and archived rows from the sibling project index README. Unlisted projects remain visible, including the med-assets pilot. Inventory alone gives no permission to update a consumer.
 
 ## Release and adoption
 
@@ -23,7 +32,7 @@ repo-kit = { path = "tools/vendor/repo_kit-0.1.0-py3-none-any.whl" }
 ```
 
 4. Use `uv sync --locked` with the consumer's options. Check `uv run --offline --no-sync repo-kit --version` and run the adopted commands from the project root. Verify a negative case and the consumer's normal gates. Compare any failure with the untouched revision.
-5. Commit the wheel, settings, lock, callers and local guidance together. Record the tested commit and remaining limits. Stop on unresolved changes or failed gates. Advance only to an authorized repository. For rollback, restore the previous dependency, lock, callers and governance files together from the parent, resync and repeat the gates.
+5. Commit the wheel, settings, lock, callers and local guidance together. Record the tested commit and remaining limits. After adoption update `adoptions` in the [release record](wheel-releases.toml). On the first adoption of a version, add its digest to `sha256` and advance `current`. Keep older hashes for comparisons. Stop on unresolved changes or failed gates. Advance only to an authorized repository. For rollback, restore the previous dependency, lock, callers and governance files together from the parent, resync and repeat the gates.
 
 ## Repositories without a Python development environment
 
@@ -54,17 +63,17 @@ Keep the document gate and link-layout checks required where already enforced. K
 
 Use the project index's user-confirmed lifecycle labels when choosing consumers. A Copier baseline only records delivery history. The user reactivated med-track for this rollout. Repo-kit itself runs the CLI from source with `python3.12 -m repo_kit`.
 
-| Repository | Adoption commit | Local integration |
-| --- | --- | --- |
-| med-assets | `4a40d816` | `make size-check` alongside existing asset and document checks |
-| project-index | `c96cf30` | Optional isolated size check. Link verification still uses Python directly. |
-| med-track | `600e6cc` | Copier migration. `make ci-check` and `make docs-advisory` use the isolated tool. Preserve local Claude discovery and Ruff configuration. |
-| qi | `220a20a` | Copier migration. Keep local skills, Python guidance, experiment retention and the portable checkout test. |
-| game | `191f2a42` | `uv run --locked repo-kit check sizes` in the existing development group |
-| tb3 | `c0b85655` | `make size-check` in the development group. Pin the wheel digest in `configs/artifact-policy.json` as well as the lock. |
-| thoughts | `a14d24e` | Optional isolated size check, independent of résumé builds. |
-| astro-blog | `8cb54dc` | Optional isolated size check, independent of publishing. |
-| Saul | `5ff72c7` | `make size-check` uses the isolated tool. Keep its virtual environment outside app checks. |
+| Repository | Local integration |
+| --- | --- |
+| med-assets | `make size-check` alongside existing asset and document checks |
+| project-index | Optional isolated size check. Link verification still uses Python directly. |
+| med-track | Copier migration. `make ci-check` and `make docs-advisory` use the isolated tool. Preserve local Claude discovery and Ruff configuration. |
+| qi | Copier migration. Keep local skills, Python guidance, experiment retention and the portable checkout test. |
+| game | `uv run --locked repo-kit check sizes` in the existing development group |
+| tb3 | `make size-check` in the development group. Pin the wheel digest in `configs/artifact-policy.json` as well as the lock. |
+| thoughts | Optional isolated size check, independent of résumé builds. |
+| astro-blog | Optional isolated size check, independent of publishing. |
+| Saul | `make size-check` uses the isolated tool. Keep its virtual environment outside app checks. |
 
 All nine local consumers use the same wheel and locked hash. Each installed command reported the expected warning for a staged 1,001-line Python fixture and a nonblocking notice for an unavailable Git ref. The two Copier migrations use `v0.10.3-142-g54cb94f`. Before updating them again, preserve Qi’s local discovery layout, Ruff configuration and evidence rules, and med-track’s Claude and Ruff bindings. The recorded source must be reachable from the checkout performing the update.
 

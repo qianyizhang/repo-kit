@@ -547,9 +547,15 @@ def github_snapshot(repo: str) -> dict:
     return snapshot
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("queue", "status", "next", "check"))
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
+    commands = ("queue", "status", "next", "check")
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
+    if prog and argv and argv[0] in commands:
+        parser.prog = f"{prog} {argv[0]}"
+        parser.set_defaults(command=argv[0])
+        argv = argv[1:]
+    else:
+        parser.add_argument("command", choices=commands)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--fixture", type=Path, help="Read an exported snapshot; no credentials or network")
     source.add_argument("--repo", help="Read GitHub with existing gh authentication (owner/name)")

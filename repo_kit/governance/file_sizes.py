@@ -144,9 +144,14 @@ def report_sizes(root: Path, baseline: str, policy: Policy) -> None:
             print(f"[WARN] {label}: {'; '.join(over)}")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="HEAD", help="Compare with the merge base of HEAD and this Git ref")
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
+    parser.add_argument(
+        "--base",
+        default="HEAD",
+        help="Compare tracked files and staged additions with the merge base of HEAD and REF (default: HEAD)",
+        metavar="REF",
+    )
     args = parser.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()

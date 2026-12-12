@@ -120,8 +120,8 @@ def bootstrap(repo_root: Path, check_only: bool) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Set up repository agent discovery links.")
+def main(argv: list[str] | None = None, *, root: Path | None = None, prog: str | None = None) -> int:
+    parser = argparse.ArgumentParser(prog=prog, description="Set up repository agent discovery links.")
     parser.add_argument("--check", action="store_true", help="Report needed repairs without writing")
     args = parser.parse_args(argv)
     return bootstrap(root or Path.cwd(), args.check)

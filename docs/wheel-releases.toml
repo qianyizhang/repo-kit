@@ -1,0 +1,17 @@
+# Compare consumers against the latest adopted wheel, independently of source HEAD.
+current = "0.1.0"
+
+[sha256]
+"0.1.0" = "dcadc3b488ada3bc5c056e4b5d5d56398e9d3cca6a4151be08e89559a144fbbe"
+
+# Last adoption commits. A checkout remains in scope if its wheel disappears.
+[adoptions]
+med-assets = "4a40d816"
+project-index = "c96cf30"
+med-track = "600e6cc"
+qi = "220a20a"
+game = "191f2a42"
+tb3 = "c0b85655"
+thoughts = "a14d24e"
+astro-blog = "8cb54dc"
+Saul = "5ff72c7"

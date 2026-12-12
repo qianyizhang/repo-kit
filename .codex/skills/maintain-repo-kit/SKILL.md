@@ -1,10 +1,10 @@
 ---
 name: maintain-repo-kit
-version: "1.6.0"
+version: "1.7.0"
 description: Maintain repo-kit's personal instructions and practice guides; survey and reconcile local topology, downstream candidates, upstream ideas and Copier baselines. Use for guidance maintenance, promotion, consumer reconciliation or release preparation.
 scope: repo-kit maintenance
 status: stable
-last_update: 2026-10-22
+last_update: 2026-12-12
 document_class: artifact
 ---
 
@@ -30,7 +30,12 @@ python3.12 .codex/skills/maintain-repo-kit/scripts/survey.py
 Use `--base` or `--consumer-parent` only when defaults are wrong. The survey
 classifies evidence; it never authorizes a mutation. Inspect exact commits,
 diffs, ownership, and checks. Stop on relevant dirt, missing refs, or ambiguous
-authorship. The survey compares consumer files with committed kit revisions;
+authorship. The [wheel inventory](../../../docs/wheel-rollout.md#check-local-wheel-adoption)
+checks local pins, wheel bytes, locks and installed metadata separately from
+Copier. A version behind the last adoption is advisory. Missing or inconsistent
+evidence needs investigation before an upgrade.
+
+The survey compares consumer files with committed kit revisions;
 staged and unstaged kit edits are excluded. Rendered outputs are listed as
 unassessed, not unchanged: reconcile their consumer-owned bindings separately.
 Unavailable provenance produces an incomplete survey and a nonzero exit.

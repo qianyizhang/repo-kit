@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"repo-kit {release}")
     parser.add_argument(
         "command",
-        choices=("check", "bootstrap", "issues", "status", "diff", "sync"),
+        choices=("check", "bootstrap", "issues", *bundles.COMMANDS),
         help="Run checks, configure agent links, inspect issues or manage personal bundles",
     )
     command = parser.parse_args(args[:1]).command
@@ -30,9 +30,10 @@ def main(argv: list[str] | None = None) -> int:
         checks = {"docs": documents.main, "authoring": authoring.main, "sizes": file_sizes.main}
         check = argparse.ArgumentParser(prog="repo-kit check", description="Check the current repository.")
         check.add_argument("subject", choices=checks)
-        return checks[check.parse_args(args[1:2]).subject](args[2:])
+        subject = check.parse_args(args[1:2]).subject
+        return checks[subject](args[2:], prog=f"{check.prog} {subject}")
     if command == "bootstrap":
-        return bootstrap.main(args[1:])
+        return bootstrap.main(args[1:], prog="repo-kit bootstrap")
     if command == "issues":
-        return issues.main(args[1:])
-    return bundles.main(args)
+        return issues.main(args[1:], prog="repo-kit issues")
+    return bundles.main(args[1:], command=command)
