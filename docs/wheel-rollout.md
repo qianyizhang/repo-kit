@@ -1,6 +1,6 @@
 # Roll out the repo-kit wheel
 
-A repository can adopt one command without adopting the governance template. The `med-assets` pilot adopted the advisory size check only. Its asset verification, documentation rules and agent layout stay local. **Awaiting review before the next consumer.**
+A repository can adopt one command without adopting the governance template. The `med-assets` pilot adopted the advisory size check only. Its asset verification, documentation rules and agent layout stay local.
 
 ## First pilot · 12 December 2026
 
@@ -25,6 +25,16 @@ repo-kit = { path = "tools/vendor/repo_kit-0.1.0-py3-none-any.whl" }
 4. Use `uv sync --locked` with the consumer's options. Check `uv run --offline --no-sync repo-kit --version` and run the adopted commands from the project root. Verify a negative case and the consumer's normal gates. Compare any failure with the untouched revision.
 5. Commit the wheel, settings, lock, callers and local guidance together. Record the tested commit and remaining limits. Stop on unresolved changes or failed gates. Advance only to an authorized repository. For rollback, restore the previous dependency, lock, callers and governance files together from the parent, resync and repeat the gates.
 
+## Repositories without a Python development environment
+
+Keep the application install independent. For optional checks use `tools/repo-kit/pyproject.toml` and a matching `tools/repo-kit/uv.lock`. Set the wheel source to `../vendor/repo_kit-0.1.0-py3-none-any.whl` relative to that project. With Python 3.12+ and uv available, run from the repository root.
+
+```sh
+uv run --offline --locked --project tools/repo-kit repo-kit check sizes
+```
+
+Use `uv lock --project tools/repo-kit` when upgrading. Keep the isolated environment untracked. For an existing required gate such as med-track's document check, keep the owning Make target and run the wheel through the same locked environment.
+
 ## Existing Copier consumers
 
 Compare against the recorded Copier baseline with [the survey](../.codex/skills/maintain-repo-kit/SKILL.md). It covers local source paths and exact origin URLs. Wheel-only consumers have no Copier baseline. Preserve local deltas and follow the [migration handoff](../.codex/skills/maintain-repo-kit/references/migration-handoff.md) before changing template revisions.
@@ -40,15 +50,22 @@ Copier updates retire the four old scripts. In the same change migrate every use
 
 Keep the document gate and link-layout checks required where already enforced. Keep size warnings advisory. Pin the package independently of the Copier revision. Further wheel upgrades need a new version and lock digest. Only update Copier when rules or seeds change.
 
-## Proposed order after pilot review
+## Active repositories · 12 December 2026
 
-This inventory is a planning snapshot from 12 December 2026. Recheck each repository before acting.
+Use the project index's user-confirmed lifecycle labels when choosing consumers. A Copier baseline only records delivery history. The user reactivated med-track for this rollout. Repo-kit itself runs the CLI from source with `python3.12 -m repo_kit`.
 
-| Repo | Migration focus and acceptance |
-| --- | --- |
-| biomed-concepts | Simplest existing Makefile caller. Preserve local policy and skills. Exercise docs, bootstrap, authoring and the full check target. |
-| chronical-management | Update the pre-commit command and replace file-based imports in `tests/test_check_docs.py`. Exercise the hook and fixtures. |
-| drug-safety | Preserve the dev extra and frozen CI setup. Migrate `tests/test_doc_governance.py` and exercise policy and class cases. |
-| drug-discovery | Reconcile active changes and the older baseline first. Preserve local transcript checks and Python runner. |
-| qi | Preserve local skill changes. Keep clean-checkout validation through `scripts/check_checkout_docs.py` and its tests using the packaged document API. |
-| med-track | Reconcile the remote-source baseline, local Claude and Ruff changes and active edits. Preserve private boundaries. Test with synthetic fixtures. |
+| Repository | Adoption commit | Local integration |
+| --- | --- | --- |
+| med-assets | `4a40d816` | `make size-check` alongside existing asset and document checks |
+| project-index | `c96cf30` | Optional isolated size check. Link verification still uses Python directly. |
+| med-track | `600e6cc` | Copier migration. `make ci-check` and `make docs-advisory` use the isolated tool. Preserve local Claude discovery and Ruff configuration. |
+| qi | `220a20a` | Copier migration. Keep local skills, Python guidance, experiment retention and the portable checkout test. |
+| game | `191f2a42` | `uv run --locked repo-kit check sizes` in the existing development group |
+| tb3 | `c0b85655` | `make size-check` in the development group. Pin the wheel digest in `configs/artifact-policy.json` as well as the lock. |
+| thoughts | `a14d24e` | Optional isolated size check, independent of résumé builds. |
+| astro-blog | `8cb54dc` | Optional isolated size check, independent of publishing. |
+| Saul | `5ff72c7` | `make size-check` uses the isolated tool. Keep its virtual environment outside app checks. |
+
+All nine local consumers use the same wheel and locked hash. Each installed command reported the expected warning for a staged 1,001-line Python fixture and a nonblocking notice for an unavailable Git ref. The two Copier migrations use `v0.10.3-142-g54cb94f`. Before updating them again, preserve Qi’s local discovery layout, Ruff configuration and evidence rules, and med-track’s Claude and Ruff bindings. The recorded source must be reachable from the checkout performing the update.
+
+Skip stalled drug-discovery and drug-safety and deprecated biomed-concepts and chronical-management. Revisit a repository only after a lifecycle or scope change.
