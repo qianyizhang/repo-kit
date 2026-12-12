@@ -122,38 +122,50 @@ def sort_key(session: Session) -> tuple[float, str]:
     return timestamp.timestamp(), session.session_id or ""
 
 
-def read_transcript(transcript: Path) -> tuple[list[Turn], bool]:
-    data = transcript.read_bytes()
-    lines = data.split(b"\n")
+def read_transcript(transcript: Path) -> tuple[list[Turn], bool, dict | None]:
+    activity = None
     turns: list[Turn] = []
     partial_final_line = False
-    for line_number, line in enumerate(lines, 1):
-        if not line.strip():
-            continue
-        try:
-            event = json.loads(line)
-        except (ValueError, UnicodeError) as error:
-            if line_number == len(lines):
-                partial_final_line = True
-                break
-            raise ValueError(f"Invalid JSON in {transcript} at line {line_number}") from error
-        kind = (event.get("source"), event.get("type"), event.get("status"))
-        text = event.get("content")
-        if not isinstance(text, str) or not text.strip():
-            continue
-        if kind == ("USER_EXPLICIT", "USER_INPUT", "DONE"):
-            request = USER_REQUEST.match(text)
-            query = request[1] if request else text
-            turns.append(Turn(len(turns) + 1, Message(event["step_index"], event.get("created_at"), query)))
-        elif turns and kind == ("MODEL", "PLANNER_RESPONSE", "DONE") and not event.get("tool_calls"):
-            turns[-1].responses.append(Message(event["step_index"], event.get("created_at"), text))
-    return turns, partial_final_line
+    with transcript.open("rb") as lines:
+        for line_number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+            except (ValueError, UnicodeError) as error:
+                if not line.endswith(b"\n"):
+                    partial_final_line = True
+                    break
+                raise ValueError(f"Invalid JSON in {transcript} at line {line_number}") from error
+            kind = (event.get("source"), event.get("type"), event.get("status"))
+            calls = event.get("tool_calls") or []
+            error = event.get("status") == "ERROR" or event.get("type") == "ERROR_MESSAGE"
+            if turns and (calls or error):
+                if activity is None:
+                    activity = {"tool_calls": 0, "errors": 0}
+                activity["tool_calls"] += len(calls)
+                activity["errors"] += int(error)
+                activity["last_step"] = event.get("step_index")
+            text = event.get("content")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            if kind == ("USER_EXPLICIT", "USER_INPUT", "DONE"):
+                activity = None
+                request = USER_REQUEST.match(text)
+                query = request[1] if request else text
+                turns.append(Turn(len(turns) + 1, Message(event["step_index"], event.get("created_at"), query)))
+            elif turns and kind == ("MODEL", "PLANNER_RESPONSE", "DONE") and not calls:
+                activity = None
+                turns[-1].responses.append(Message(event["step_index"], event.get("created_at"), text))
+    return turns, partial_final_line, activity
 
 
 def preview_message(message: Message) -> dict:
-    words = list(re.finditer(r"\S+", message.text))
-    text = message.text[: words[149].end()] if len(words) > 150 else message.text
-    return {**asdict(message), "text": text, "truncated": len(words) > 150}
+    text = message.text[:1500]
+    words = list(re.finditer(r"\S+", text))
+    if len(words) > 150:
+        text = text[: words[149].end()]
+    return {**asdict(message), "text": text, "truncated": text != message.text}
 
 
 def print_record(value: dict) -> None:
@@ -172,9 +184,11 @@ def main() -> int:
             name,
             help={
                 "preview": "Show session metadata and three recent turns",
-                "extract": "Write session metadata and all turns as JSONL",
+                "extract": "Write session metadata and selected turns as JSONL",
             }[name],
         )
+        if name == "extract":
+            command.add_argument("--turn", type=int, action="append", help="One-based turn (repeatable, default all)")
         source = command.add_mutually_exclusive_group(required=True)
         source.add_argument("--session", metavar="ID", help="Exact Antigravity conversation ID")
         source.add_argument("--transcript", type=Path, help="Explicit source JSONL path")
@@ -201,15 +215,20 @@ def main() -> int:
             session = next((s for s in sessions if s.session_id == args.session), None)
             if session is None:
                 raise ValueError(f"No transcript found for session {args.session}")
-        turns, partial = read_transcript(Path(session.transcript_path))
+        turns, partial, activity = read_transcript(Path(session.transcript_path))
         if not turns:
             raise ValueError(f"No user turns found in {session.transcript_path}")
+        selected = set(args.turn or []) if args.command == "extract" else set()
+        if any(n < 1 or n > len(turns) for n in selected):
+            parser.error(f"--turn must be between 1 and {len(turns)}")
         header = {
             "type": "session",
             **session.record(),
             "last_user_input_at": turns[-1].query.created_at or session.last_user_input_at,
             "turn_count": len(turns),
             "unanswered": not turns[-1].responses,
+            "last_reply_step": turns[-1].responses[-1].step_index if turns[-1].responses else None,
+            "following_activity": activity,
             "partial_final_line": partial,
         }
         if args.command == "preview":
@@ -217,14 +236,16 @@ def main() -> int:
                 {
                     "turn_index": t.turn_index,
                     "query": preview_message(t.query),
-                    "responses": [preview_message(reply) for reply in t.responses],
+                    "response_count": len(t.responses),
+                    "responses": [preview_message(reply) for reply in t.responses[-2:]],
                 }
                 for t in turns[-3:]
             ]
         print_record(header)
         if args.command == "extract":
             for turn in turns:
-                print_record({"type": "turn", **asdict(turn)})
+                if not selected or turn.turn_index in selected:
+                    print_record({"type": "turn", **asdict(turn)})
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"handoff: {error}\n")
     return 0

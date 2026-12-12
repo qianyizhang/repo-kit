@@ -62,7 +62,10 @@ optional omissions and product failures separately.
 When delivery includes installation, check migration/restart needs and outstanding
 acceptance. Keep source, exact candidate, installed package and active runtime
 claims distinct. Follow existing artifact/retention rules; routine checks need
-only a handoff result, not new receipts or reports.
+only a handoff result, not new receipts or reports. When builds created large
+scratch outputs, identify disposable copies after checking active readers,
+unique evidence and recovery. Report candidates and keep them in place unless
+cleanup is authorized.
 
 ## Close
 

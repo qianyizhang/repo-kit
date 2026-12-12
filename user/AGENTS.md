@@ -6,6 +6,7 @@
 - **Ownership** · One owner per rule. Code/config/tests enforce constraints. Guides own shared judgment. Repositories own local meaning.
 - **Contracts** · Code shows what runs. Accepted contracts define what must hold. Fix stale docs and consolidate duplicate guidance within scope. Flag code that violates the contract. Report every stale doc or conflict you find in the final reply, even when fixed. Name the affected files and say what you corrected or what should change.
 - **Background work** · Before material automatic or background work, state trigger, scope, extra work or retained data, and stop condition. Routine checks and small lookups need no preamble. Reconcile saved goals and monitors with later user changes or stops.
+- **Diagnostics** · Select relevant sections or fields before printing large inputs. For environment checks, report executable paths, versions or key presence. Keep shell profiles, environment dumps and secret values out of tool output.
 - **Verification** · Check changed failure paths through stable interfaces. Keep required gates.
 
 ## Communication

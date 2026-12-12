@@ -5,12 +5,12 @@
     "grilling/SKILL.md": "Reuse accepted decisions and scale factual exploration to the task.",
     "improve-codebase-architecture/SKILL.md": "Make delegation conditional, preserve discussion scope, load skills portably and automatically hand off Codex reports for browser annotation.",
     "retro/SKILL.md": "Keep review separate from implementation; load skills portably and review affected boundaries.",
-    "writing-for-agents/SKILL.md": "Use Codex invocation policy for manual skills while retaining the upstream mechanics reference."
+    "writing-for-agents/SKILL.md": "Use Codex invocation policy and limit large reference reads to relevant sections or fields."
   },
   "files": {
-    "antigravity-handoff/SKILL.md": "96016c88f33d0e041997faba163e1a472ff3bece82fd761417c4149888f3a6c4",
+    "antigravity-handoff/SKILL.md": "2d4656b28dd4c071c98fac69e05b5378d895c5db9706eafaae70aedf127d6a75",
     "antigravity-handoff/agents/openai.yaml": "be97ae33560679f188e0e1829e25d67c7a388680865afd33c7afcddad5acd6d3",
-    "antigravity-handoff/scripts/handoff.py": "46b0b906cb2c2fc23dcc49a180f573dfd1ac2785c9adce703a565e2d8ccead60",
+    "antigravity-handoff/scripts/handoff.py": "57925d6d4e4fefc44d988b08f7b78ef8dbab67bf12419e9a00fff66bfceeff03",
     "codebase-design/DEEPENING.md": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
     "codebase-design/DESIGN-IT-TWICE.md": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
     "codebase-design/SKILL.md": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
@@ -19,7 +19,7 @@
     "domain-modeling/GLOSSARY-FORMAT.md": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
     "domain-modeling/SKILL.md": "71505c804cb9614a9bef5c219ca141c4f101f1043dcd90badf74c908bb65df2b",
     "domain-modeling/agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
-    "finish-work/SKILL.md": "23974f3c4f3e2a118f38080b747fde53f79b6cdde7bcb9d3fdce61b686358ddb",
+    "finish-work/SKILL.md": "027474fdeb1b9b5e77f3b329594dd19fc8c78cd5427640b433a842bbebac45e4",
     "finish-work/agents/openai.yaml": "ed80ef1ee788d7e074e4395d0d144b2196db39b211df3b36ae6a302da409dfa3",
     "finish-work/references/repository-rules.md": "76b178d79d309390ca2926223421b353bc427aa4834806c62a04b28fd794632e",
     "grilling/SKILL.md": "d9c03aa5e8c13018ecc2962a9bf5422809fbab71e90ef0f7d9b190f6d5374607",
@@ -123,7 +123,7 @@
     "ui-discussion/scripts/validate.py": "f53bc17a60d88a0ac5b173c46959933d338949c63dd43dc97e8112646c1b612c",
     "ui-discussion/scripts/validate_integration.py": "83e4e9a607b4b2d4a80903d98498c8e7663e336e8ea6967d1b164ff1caf3d93c",
     "writing-for-agents/SKILL-MECHANICS.md": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
-    "writing-for-agents/SKILL.md": "3c5d51ed4f55919762f64de37a067d88be34e5c991ed202851b86e00a3842f5c",
+    "writing-for-agents/SKILL.md": "4547ac06a3a53d2e626f482287cd8495f0adde762b640fb8850579f84dfa2798",
     "writing-for-agents/agents/openai.yaml": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b"
   },
   "schemaVersion": 2,

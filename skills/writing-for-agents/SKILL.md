@@ -21,6 +21,11 @@ A pointer does two jobs: state what the material is, and list the **branches** t
 - **One trigger per branch.** Synonyms that rename a single branch are one branch written twice; collapse them and keep only genuinely distinct branches.
 - **Cut identity the body already carries.**
 
+When a guide or manifest is large, point to the section or fields the task needs.
+Start with headings or keys, then read the relevant sections, including exceptions.
+If output is clipped, retrieve the missing range separately. Reuse unchanged
+context across steps.
+
 ## The two loads
 
 Every document and pointer you add spends one of two budgets:

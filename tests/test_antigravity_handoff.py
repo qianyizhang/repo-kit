@@ -106,3 +106,61 @@ class AntigravityHandoffTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, "")
         self.assertIn("at line 2", result.stderr)
+
+    def test_selected_turns_keep_order_and_report_activity_after_progress(self):
+        rows = [
+            event(1, "USER_EXPLICIT", "USER_INPUT", "first"),
+            event(2, "USER_EXPLICIT", "USER_INPUT", "OMITTED"),
+            event(3, "USER_EXPLICIT", "USER_INPUT", "last"),
+            event(4, "MODEL", "PLANNER_RESPONSE", "capturing now"),
+            event(5, "MODEL", "PLANNER_RESPONSE", "", tool_calls=[{"name": "PRIVATE"}]),
+            event(6, "SYSTEM", "ERROR_MESSAGE", "PRIVATE"),
+        ]
+        path = self.transcript(
+            "antigravity", "fixture", "transcript.jsonl", "".join(json.dumps(r) + "\n" for r in rows)
+        )
+        result = self.run_cli("extract", "--transcript", path, "--turn", "3", "--turn", "1", "--turn", "1")
+        header, first, last = map(json.loads, result.stdout.splitlines())
+        self.assertEqual([first["turn_index"], last["turn_index"]], [1, 3])
+        self.assertNotIn("OMITTED", result.stdout)
+        self.assertNotIn("PRIVATE", result.stdout)
+        self.assertFalse(header["unanswered"])
+        self.assertEqual(header["last_reply_step"], 4)
+        self.assertEqual(header["following_activity"], {"tool_calls": 1, "errors": 1, "last_step": 6})
+        preview = json.loads(self.run_cli("preview", "--transcript", path).stdout)
+        self.assertEqual(preview["following_activity"], header["following_activity"])
+        for number in ("0", "4"):
+            bad = self.run_cli("extract", "--transcript", path, "--turn", "1", "--turn", number, check=False)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertEqual(bad.stdout, "")
+            self.assertIn("turn", bad.stderr)
+
+    def test_following_activity_resets_on_reply_and_new_request(self):
+        rows = [
+            event(1, "USER_EXPLICIT", "USER_INPUT", "first"),
+            event(2, "SYSTEM", "ERROR_MESSAGE", "error"),
+            event(3, "MODEL", "PLANNER_RESPONSE", "recovered"),
+        ]
+        path = self.transcript(
+            "antigravity", "fixture", "transcript.jsonl", "".join(json.dumps(r) + "\n" for r in rows)
+        )
+        preview = json.loads(self.run_cli("preview", "--transcript", path).stdout)
+        self.assertIsNone(preview["following_activity"])
+        with path.open("a") as source:
+            for row in [event(4, "SYSTEM", "ERROR_MESSAGE", "error"), event(5, "USER_EXPLICIT", "USER_INPUT", "next")]:
+                print(json.dumps(row), file=source)
+        preview = json.loads(self.run_cli("preview", "--transcript", path).stdout)
+        self.assertIsNone(preview["last_reply_step"])
+        self.assertIsNone(preview["following_activity"])
+
+    def test_preview_bounds_long_lines_and_repeated_progress(self):
+        rows = [event(1, "USER_EXPLICIT", "USER_INPUT", "x" * 4000)]
+        rows.extend(event(i, "MODEL", "PLANNER_RESPONSE", str(i)) for i in range(2, 12))
+        path = self.transcript(
+            "antigravity", "fixture", "transcript.jsonl", "".join(json.dumps(r) + "\n" for r in rows)
+        )
+        turn = json.loads(self.run_cli("preview", "--transcript", path).stdout)["recent_turns"][0]
+        self.assertEqual(turn["response_count"], 10)
+        self.assertEqual([m["text"] for m in turn["responses"]], ["10", "11"])
+        self.assertEqual(len(turn["query"]["text"]), 1500)
+        self.assertTrue(turn["query"]["truncated"])
