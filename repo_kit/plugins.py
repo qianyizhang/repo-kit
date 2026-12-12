@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify and switch one registered user-wide repo-kit plugin at a time."""
 
 from __future__ import annotations
@@ -177,7 +176,7 @@ def rollout(args: argparse.Namespace) -> None:
         needs_install = current != files
         if needs_install:
             digest = backup(prefix, installed, current)
-            print(f"Recovery: python3.12 scripts/plugin_rollout.py rollback {name} {digest}", flush=True)
+            print(f"Recovery: repo-kit plugin rollback {name} {digest}", flush=True)
             require(regular_tree(installed) == current, "Installation changed during backup")
 
     path = preserve(prefix / "packages", data)
@@ -203,8 +202,8 @@ def rollout(args: argparse.Namespace) -> None:
     print(f"Codex cache matches {release.build}. Verify the server and panel in a fresh chat.")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="repo-kit plugin", description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     for action, help_text in (
         ("status", "Compare the installed package with the Codex cache"),
@@ -219,7 +218,7 @@ def main() -> None:
             command.add_argument("--sha256", required=True)
         elif action == "rollback":
             command.add_argument("sha256")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         rollout(args)
     except (
@@ -233,7 +232,4 @@ def main() -> None:
         subprocess.SubprocessError,
     ) as exc:
         parser.exit(1, f"Plugin rollout stopped: {exc}\n")
-
-
-if __name__ == "__main__":
-    main()
+    return 0

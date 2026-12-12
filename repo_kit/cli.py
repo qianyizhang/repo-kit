@@ -1,4 +1,4 @@
-"""Repository governance checks, issue inspection and personal bundle delivery."""
+"""Repository checks, issue inspection, personal bundles and Codex plugins."""
 
 import argparse
 import sys
@@ -6,7 +6,7 @@ import tomllib
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from . import issues
+from . import issues, plugins
 from .governance import authoring, bootstrap, documents, file_sizes
 from .installation import bundles
 
@@ -22,8 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"repo-kit {release}")
     parser.add_argument(
         "command",
-        choices=("check", "bootstrap", "issues", *bundles.COMMANDS),
-        help="Run checks, configure agent links, inspect issues or manage personal bundles",
+        choices=("check", "bootstrap", "issues", "plugin", *bundles.COMMANDS),
+        help="Run checks, configure agent links, inspect issues, manage bundles or roll out plugins",
     )
     command = parser.parse_args(args[:1]).command
     if command == "check":
@@ -36,4 +36,6 @@ def main(argv: list[str] | None = None) -> int:
         return bootstrap.main(args[1:], prog="repo-kit bootstrap")
     if command == "issues":
         return issues.main(args[1:], prog="repo-kit issues")
+    if command == "plugin":
+        return plugins.main(args[1:])
     return bundles.main(args[1:], command=command)

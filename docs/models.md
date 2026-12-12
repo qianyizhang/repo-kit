@@ -15,7 +15,7 @@ document_class: coordination
 | **Candidate** | Evidence from local work, a consumer or an upstream. Explicit promotion recreates the smallest justified change in its product owner. |
 | **Personal instructions** | Repo-kit owns defaults in `user/`. Guarded sync delivers them at user scope. [Instruction maintenance](user-instructions.md) |
 | **Shared skills** | Repo-kit owns selection, adaptations, lock and user-scope delivery from `skills/`. [Skill maintenance](skill-suite.md) |
-| **Python package** | `repo_kit/` owns the CLI, checks and bootstrap. Each consumer controls its wheel version and configuration. [Rollout](wheel-rollout.md) |
+| **Python package** | `repo_kit/` owns the CLI, checks, bootstrap and [plugin rollout commands](plugin-rollout.md). Each consumer controls its wheel version and configuration. [Rollout](wheel-rollout.md) |
 | **Governance template** | Repo-kit owns portable rules and binding seeds from `template/`. [Copier delivery](../README.md#apply-or-update) |
 | **Executable plugins** | Repo-kit owns tool behavior. npm and the user or repo catalog deliver the prebuilt package. [Workbench](../plugins/repo-workbench/README.md) |
 | **Consumer binding** | The repository owns local language, paths, policy, verification, maps, cases and evidence. |

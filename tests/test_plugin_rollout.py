@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).parents[1] / "scripts/plugin_rollout.py"
+ROOT = Path(__file__).parents[1]
 NAME = "repo-workbench"
 
 
@@ -67,6 +67,7 @@ class RolloutTest(unittest.TestCase):
         self.env = dict(
             os.environ,
             HOME=str(self.home),
+            PYTHONPATH=str(ROOT),
             CODEX_HOME=str(self.home / ".codex"),
             PATH=str(self.home),
             npm_config_cache=str(self.home / "cache"),
@@ -74,7 +75,11 @@ class RolloutTest(unittest.TestCase):
 
     def cli(self, *args: str, code: int = 0) -> str:
         result = subprocess.run(
-            [sys.executable, SCRIPT, *args], cwd=self.home, env=self.env, capture_output=True, text=True
+            [sys.executable, "-m", "repo_kit", "plugin", *args],
+            cwd=self.home,
+            env=self.env,
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         self.assertNotIn("Traceback", result.stderr)
@@ -111,9 +116,10 @@ class RolloutTest(unittest.TestCase):
         codex = self.home / "codex"
         codex.write_text("#!/bin/sh\nexit 1\n")
         codex.chmod(0o755)
-        self.assertIn("Recovery:", self.candidate("install", code=1))
+        interrupted = self.candidate("install", code=1)
         self.assertIn("cache differs", self.cli("status", NAME, code=1))
         (recovery,) = (self.prefix / "rollback").glob("*.tgz")
+        self.assertIn(f"Recovery: repo-kit plugin rollback {NAME} {recovery.stem}", interrupted)
         codex.write_text(
             f"#!{sys.executable}\nimport shutil\n"
             f"shutil.copytree({str(self.installed)!r}, {str(self.cache)!r}, dirs_exist_ok=True)\n"

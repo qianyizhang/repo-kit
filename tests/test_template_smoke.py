@@ -170,6 +170,15 @@ class CopierTemplateSmokeTest(unittest.TestCase):
         help_text = run(self.python, "-I", "-m", "repo_kit", "check", "docs", "--help", cwd=cwd)
         self.assertIn("usage: repo-kit check docs ", help_text.stdout)
         self.assertIn("usage: repo-kit check sizes ", run(self.cli, "check", "sizes", "--help", cwd=cwd).stdout)
+        from tests.test_plugin_rollout import digest, pack, package
+
+        archive = cwd / "workbench.tgz"
+        pack(archive, package("123456789abc"))
+        verify = ("plugin", "verify", "repo-workbench", str(archive), "--sha256")
+        result = run(self.cli, *verify, digest(archive.read_bytes()), cwd=cwd)
+        self.assertIn("build 123456789abc", result.stdout)
+        with self.assertRaisesRegex(AssertionError, "Archive SHA-256 mismatch"):
+            run(self.python, "-I", "-m", "repo_kit", *verify, "0" * 64, cwd=cwd)
         fixture = self.source / "tests/fixtures/issue_queue.json"
         result = run(
             self.cli, "issues", "next", "--fixture", str(fixture), "--now", "2026-10-30T12:00:00Z", "--json", cwd=cwd

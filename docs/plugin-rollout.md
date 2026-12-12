@@ -4,6 +4,12 @@ Work on **one plugin per rollout**. Workbench and Example share build inputs but
 
 A version label alone cannot identify running code. Two Workbench 0.5.1 builds had different server and UI fingerprints. Record the commit, plugin version, build ID, archive SHA-256 and last successful check together. A matching cache can coexist with an older running server.
 
+## Run the command
+
+Use `repo-kit plugin` from the installed wheel (0.1.2 or later) in any directory. From the repo-kit checkout, substitute `python3.12 -m repo_kit plugin` in the examples and printed recovery command. The wheel includes the rollout code. Build the plugin archives separately.
+
+`status` and `verify` need only Python. `install` and `rollback` also use npm and the Codex CLI on PATH.
+
 ## Prepare one candidate
 
 1. Use a clean reviewed commit. For a new release, advance the plugin and npm versions together, including the npm-generated lockfile. Keep both previous and new archives. Never replace a published version. An existing same-version local repair must identify both builds.
@@ -13,17 +19,17 @@ A version label alone cannot identify running code. Two Workbench 0.5.1 builds h
 
 ## First installation
 
-Use a permanent archive location. From repo-kit, set `PLUGIN` to `repo-workbench` or `example-mcp-app`, `ARCHIVE` to the reviewed tarball's absolute path and `SHA256` to the recorded digest. Use the same values throughout. Run this block only for an empty dedicated prefix.
+Use a permanent archive location. Set `PLUGIN` to `repo-workbench` or `example-mcp-app`, `ARCHIVE` to the reviewed tarball's absolute path and `SHA256` to the recorded digest. Use the same values throughout. Run this block only for an empty dedicated prefix.
 
 ```sh
 (
   set -eu
-  python3.12 scripts/plugin_rollout.py verify "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
+  repo-kit plugin verify "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
   prefix="$HOME/.local/share/$PLUGIN"
   test ! -e "$prefix"
   mkdir -p "$prefix/packages"
   cp "$ARCHIVE" "$prefix/packages/$SHA256.tgz"
-  python3.12 scripts/plugin_rollout.py verify "$PLUGIN" "$prefix/packages/$SHA256.tgz" --sha256 "$SHA256"
+  repo-kit plugin verify "$PLUGIN" "$prefix/packages/$SHA256.tgz" --sha256 "$SHA256"
   npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$prefix" "$prefix/packages/$SHA256.tgz"
 )
 ```
@@ -32,13 +38,13 @@ Complete the initial marketplace registration for [Workbench](../plugins/repo-wo
 
 ## Update an existing installation
 
-The [rollout command](../scripts/plugin_rollout.py) targets one registered plugin under `~/.local/share`. It requires one matching local entry in `~/.agents/plugins/marketplace.json` and a dedicated npm prefix. Use the same Codex profile throughout. Close or export any important drafts before refreshing. Review status and verify the archive before an authorized switch.
+The [rollout command](../repo_kit/plugins.py) targets one registered plugin under `~/.local/share`. It requires one matching local entry in `~/.agents/plugins/marketplace.json` and a dedicated npm prefix. Use the same Codex profile throughout. Close or export any important drafts before refreshing. Review status and verify the archive before an authorized switch.
 
 ```sh
-python3.12 scripts/plugin_rollout.py status "$PLUGIN"
-python3.12 scripts/plugin_rollout.py verify "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
-python3.12 scripts/plugin_rollout.py install "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
-python3.12 scripts/plugin_rollout.py status "$PLUGIN"
+repo-kit plugin status "$PLUGIN"
+repo-kit plugin verify "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
+repo-kit plugin install "$PLUGIN" "$ARCHIVE" --sha256 "$SHA256"
+repo-kit plugin status "$PLUGIN"
 ```
 
 - **Verify** checks the reviewed digest, package and plugin names, matching versions, clean source receipt, MCP entry points and every emitted asset. Review the source commit and build ID against the candidate. The receipt is a build claim. The independently recorded digest identifies the archive.
@@ -57,7 +63,7 @@ Open a fresh Codex chat. If the server still reports the old build, preserve dra
 The npm switch and Codex refresh are separate operations. If only the cache refresh failed, rerun the same approved install. Matching installed files skip replacement and preserve the backup. For a failed switch or rejected candidate use the printed recovery command with the **backup** digest, then repeat status and desktop checks.
 
 ```sh
-python3.12 scripts/plugin_rollout.py rollback "$PLUGIN" "$BACKUP_SHA256"
+repo-kit plugin rollback "$PLUGIN" "$BACKUP_SHA256"
 ```
 
 Rollback restores the retained package and refreshes the cache. Keep recovery archives until the replacement is accepted and cleanup is authorized. Record pending host checks separately from package verification.

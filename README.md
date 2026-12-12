@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Personal instructions | One set of Codex defaults and practice guides per user | [Instruction maintenance](docs/user-instructions.md) |
 | Shared skills | One pinned skill bundle per user | [Skill maintenance](docs/skill-suite.md) |
-| Python package | Versioned checks and agent bootstrap with repository-owned bindings | [Wheel rollout](docs/wheel-rollout.md) |
+| Python package | Versioned checks, agent bootstrap and maintenance commands | [Wheel rollout](docs/wheel-rollout.md) |
 | Governance template | Shared rules and initial repository bindings | [Copier delivery](#apply-or-update) |
 | Repo Workbench | Local architecture, file inventory, session review and usage tools | [Workbench](plugins/repo-workbench/README.md) |
 
@@ -17,11 +17,12 @@
 
 ## Use the package
 
-From the repo-kit checkout use `python3.12 -m repo_kit --help`. A wheel installation provides `repo-kit` and `python -m repo_kit`. Python 3.12+ is required. The package has no runtime dependencies. Git supplies revision and size comparisons. Live issue reads use the authenticated GitHub CLI.
+From the repo-kit checkout use `python3.12 -m repo_kit --help`. A wheel installation provides `repo-kit` and `python -m repo_kit`. Python 3.12+ is required. The package has no third-party Python dependencies. Git supplies revision and size comparisons. Live issue reads use the authenticated GitHub CLI.
 
 - **Consumer checks** · Run `repo-kit check docs`, `repo-kit bootstrap --check`, `repo-kit check authoring` or `repo-kit check sizes` from the consumer root. Only `bootstrap` without `--check` changes discovery links.
 - **Maintainers** · [Bundle operations](docs/installation.md) read sources from a repo-kit checkout. [Issue inspection](docs/issue-queue.md) accepts a fixture or repository.
-- **Delivery** · Use `make wheel` and the [per-repository rollout](docs/wheel-rollout.md). The wheel excludes personal content, skills, templates and plugins.
+- **Plugins** · [`repo-kit plugin`](docs/plugin-rollout.md) checks local installations and verifies archives without a checkout. Install and rollback also require npm and the Codex CLI.
+- **Delivery** · Use `make wheel` and the [per-repository rollout](docs/wheel-rollout.md). The wheel excludes personal content, skills, templates and plugin archives.
 
 ## Apply or update
 
