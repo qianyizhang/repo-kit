@@ -118,8 +118,8 @@ replacement implementations or new skill surfaces.
 
 - Source: `https://github.com/AminBlg/SimpleEnglish.git`
 - Branch: `main`
-- Local mappings: `docs/rules/authoring.md`, `scripts/check_authoring.py`,
-  `explain-layman`
+- Current owners: [authoring guidance](../../../../template/docs/rules/authoring.md) and
+  [packaged checks](../../../../repo_kit/governance/authoring.py). The original review also covered `explain-layman`.
 - Attribution: retain this commit and the authoring-doctrine note while adapted
   controlled-language ideas remain.
 

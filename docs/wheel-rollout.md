@@ -1,6 +1,12 @@
 # Roll out the repo-kit wheel
 
-A repository can adopt one command without adopting the governance template. The first pilot is the advisory size check in `med-assets`. Its asset verification, documentation rules and agent layout stay local. Stop for review after the pilot.
+A repository can adopt one command without adopting the governance template. The `med-assets` pilot adopted the advisory size check only. Its asset verification, documentation rules and agent layout stay local. **Awaiting review before the next consumer.**
+
+## First pilot · 12 December 2026
+
+- **Source** · Repo-kit `54cb94f54f6c5ccd586c6b5c5fae90d76eac9508`, version `0.1.0`. Wheel SHA-256 `dcadc3b488ada3bc5c056e4b5d5d56398e9d3cca6a4151be08e89559a144fbbe`.
+- **Consumer** · Local med-assets commit `4a40d816cc13ddf1c37d8985b04118db9f46c740` on `codex/ultrasound-bmode-campaign`. The five-file change passed fresh locked installation and CI in a disposable LFS-pointer clone. The same patch passed `make size-check BASE=HEAD^` and `make ci` on the final commit. An unavailable ref produced a nonblocking diagnostic.
+- **Limits** · Local verification only. No publication, hosted CI or exhaustive asset-byte check. The pilot has no Copier baseline.
 
 ## Release and adoption
 
