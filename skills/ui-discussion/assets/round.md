@@ -3,8 +3,7 @@
 Status: scaffold; current UI not yet mapped. No redesign accepted.
 This README is the bundle manifest.
 
-[Visual review](index.html) combines the component tree/table, focused UI details, journeys
-and contextual findings.
+[Visual review](index.html) opens the highest-priority finding. Use UI map and UX journeys for context.
 Keep captures and any integration supplement in this bundle. Record those facts
 once in the review, not again in this README.
 

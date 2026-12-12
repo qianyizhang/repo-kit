@@ -1,4 +1,4 @@
 interface:
-  display_name: "UI/UX anatomy review"
-  short_description: "Map visual parts, trace journeys, discuss improvements"
-  default_prompt: "Use $ui-discussion to map this app’s current UI exhaustively, establish shared names, then trace primary journeys and review duplication and progressive disclosure."
+  display_name: "UI discussion"
+  short_description: "Review one UX problem at a time with visual evidence"
+  default_prompt: "Use $ui-discussion to inspect this interface, show the highest-impact problem first and compare improvements in context. Match coverage to the request and keep the UI map and journeys available."

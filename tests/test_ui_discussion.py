@@ -381,3 +381,51 @@ class UIDiscussionTest(unittest.TestCase):
         for screen in model["screens"]:
             screen.update(width=1440, height=1000, pixelRatio=1)
         self.assertEqual("ready", VALIDATOR.diagnose(self.write_review(model))["status"])
+
+    def test_review_evidence_is_local_and_decisions_are_explicit(self) -> None:
+        model = self.ready_model()
+        f = model["findings"][0]
+        f.update(decision="accepted", recording="step.mp4", demo="try.html", verification="Retested save")
+        (self.root / "step.mp4").write_bytes(b"video fixture")
+        (self.root / "try.html").write_text("demo fixture")
+        self.assertEqual("ready", VALIDATOR.diagnose(self.write_review(model))["status"])
+        (self.root / "outside.html").symlink_to(Path(__file__))
+        for key, value in (
+            ("demo", "outside.html"),
+            ("demo", "javascript:alert(1)"),
+            ("demo", "../try.html"),
+            ("recording", "missing.webm"),
+            ("recording", "try.html"),
+            ("recording", []),
+            ("decision", "probably"),
+            ("verification", ""),
+        ):
+            with self.subTest(key=key, value=value):
+                previous = f[key]
+                f[key] = value
+                result = VALIDATOR.diagnose(self.write_review(model))
+                self.assertIn("/findings/0/" + key, [d["subject"]["path"] for d in result["diagnostics"]])
+                self.assertFalse(result["ok"])
+                f[key] = previous
+
+    def test_alternatives_share_evidence_and_disclose_baseline_drift(self) -> None:
+        model = self.ready_model()
+        current = model["screens"][0]
+        model["screens"].append({**current, "id": "other"})
+        for key in ("one", "two"):
+            model["screens"].append({**current, "id": key, "kind": "proposed", "basedOn": "ready"})
+        f = model["findings"][0]
+        option = {"proposedScreen": "two", "proposal": "Save automatically", "tradeoff": "Harder to cancel"}
+        f.update(proposedScreen="one", conditions="Same draft", alternatives=[option])
+        self.assertEqual("ready", VALIDATOR.diagnose(self.write_review(model))["status"])
+        model["screens"][-1]["basedOn"] = "other"
+        drift = VALIDATOR.diagnose(self.write_review(model))
+        self.assertIn("reference/comparison-mismatch", [d["code"] for d in drift["diagnostics"]])
+        f["limitation"] = "Different draft. Compare placement only."
+        self.assertEqual("ready", VALIDATOR.diagnose(self.write_review(model))["status"])
+        for bad in ({"proposedScreen": "one"}, {"proposedScreen": []}, {"proposedScreen": "unknown"}, {"tradeoff": ""}):
+            f["alternatives"] = [{**option, **bad}]
+            self.assertFalse(VALIDATOR.diagnose(self.write_review(model))["ok"])
+        f["alternatives"] = [option]
+        model["screens"][-1]["marks"] = []
+        self.assertFalse(VALIDATOR.diagnose(self.write_review(model))["ok"])

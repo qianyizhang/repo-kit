@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Literal, TypedDict
@@ -193,6 +194,41 @@ class Checks:
                 evidence={"absent": absent},
             )
 
+    def review_fields(self, finding: dict, at: str) -> None:
+        if finding.get("decision", "open") not in ("open", "accepted", "declined", "retained"):
+            self.issue(
+                "structure/decision",
+                pointer(at, "decision"),
+                "Unknown decision.",
+                "Use open, accepted, declined or retained.",
+            )
+        for key in ("title", "conditions", "limitation", "verification"):
+            if key in finding:
+                self.text(finding, (key,), at)
+        for key, suffixes in (("demo", (".html",)), ("recording", (".mp4", ".webm"))):
+            if key not in finding:
+                continue
+            value = finding[key]
+            root = self.page.parent.resolve()
+            if (
+                isinstance(value, str)
+                and re.fullmatch(r"[a-zA-Z0-9_./-]+", value)
+                and not Path(value).is_absolute()
+                and ".." not in Path(value).parts
+            ):
+                try:
+                    target = (root / value).resolve(strict=True)
+                    if target.is_relative_to(root) and target.is_file() and Path(value).suffix.lower() in suffixes:
+                        continue
+                except (OSError, RuntimeError):
+                    pass
+            self.issue(
+                "reference/media",
+                pointer(at, key),
+                "Missing or invalid local evidence.",
+                "Use a relative file within the bundle ending in " + " or ".join(suffixes) + ".",
+            )
+
     def model(self, model: dict, stage: Stage) -> None:
         element_records, elements = self.indexed(model, "elements")
         screen_records, screens = self.indexed(model, "screens")
@@ -304,6 +340,8 @@ class Checks:
                         "Expected an ROI object.",
                         "Provide x, y, w and h percentages.",
                     )
+            if "label" in screen:
+                self.text(screen, ("label",), at)
             if "basedOn" in screen:
                 base = screen["basedOn"]
                 if (
@@ -464,8 +502,33 @@ class Checks:
                         "Change highlight is outside affected components.",
                         "Name only affected component IDs whose pixels change.",
                     )
-            if "proposedScreen" in finding:
-                proposed = finding["proposedScreen"]
+            self.review_fields(finding, at)
+            alternatives = self.records(finding.get("alternatives", []), pointer(at, "alternatives"))
+            if alternatives and "proposedScreen" not in finding:
+                self.issue(
+                    "reference/alternative", at, "Missing primary proposal.", "Provide a primary proposedScreen."
+                )
+            seen_proposals: set[str] = set()
+            for location, option in [(at, finding), *alternatives]:
+                if location != at:
+                    self.text(option, ("proposal", "tradeoff"), location)
+                elif "proposedScreen" not in finding:
+                    continue
+                proposed = option.get("proposedScreen")
+                if isinstance(proposed, str):
+                    if proposed in seen_proposals:
+                        self.issue(
+                            "reference/alternative", location, "Repeated proposal.", "Use distinct proposed screens."
+                        )
+                    seen_proposals.add(proposed)
+                    base = screens.get(proposed, {}).get("basedOn")
+                    if base and base != finding.get("screen") and not finding.get("limitation"):
+                        self.issue(
+                            "reference/comparison-mismatch",
+                            pointer(location, "proposedScreen"),
+                            "Proposal and finding name different baselines.",
+                            "Match the baseline or name the differences and limits in limitation.",
+                        )
                 if stage == "ready":
                     for screen_id in (finding.get("screen"), proposed):
                         if not isinstance(screen_id, str) or screen_id not in screens or screen_id in scale_checked:
@@ -487,7 +550,7 @@ class Checks:
                 ):
                     self.issue(
                         "reference/proposed-screen",
-                        pointer(at, "proposedScreen"),
+                        pointer(location, "proposedScreen"),
                         "Unknown proposed comparison.",
                         "Name an existing proposed screen.",
                     )
@@ -500,7 +563,7 @@ class Checks:
                     if missing:
                         self.issue(
                             "reference/comparison-roi",
-                            pointer(at, "proposedScreen"),
+                            pointer(location, "proposedScreen"),
                             "Comparison omits affected components.",
                             "Map the same component IDs in the proposed capture.",
                             evidence={"absent": missing},

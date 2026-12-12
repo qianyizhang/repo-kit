@@ -1,8 +1,22 @@
 # Review surface
 
-One report contains **UI map** and **UX journeys**. The map's tree and table
-inspect the same component records. Findings and proposals stay beside the
-component or journey step they concern.
+**Review** opens the highest-priority unresolved problem with its evidence. Use the component
+map and journeys to inspect the same records in spatial and temporal context.
+With no findings the viewer opens the map.
+
+## Review
+
+- Order `findings[]` by impact. The first three open items get previews. Further
+  items and prior decisions stay accessible in separate disclosures. A closed
+  review opens its first decision. A finding needs no proposed screenshot.
+- Show the observation, affected region, impact and recommendation. Highlight
+  only the relevant targets. In context opens the corresponding UI map state.
+  Journey goes to the linked step. Returning to Review preserves the case and
+  comparison choice. Use the host's annotations for feedback.
+- Compare Original, the proposed design or a captured update, and Pair within
+  that case. Select an alternative to change the proposal and its trade-off.
+  A recording plays on request. A demo opens separately. Keep the baseline
+  visible on entry and describe the visual result in text.
 
 ## Terms
 
@@ -23,8 +37,8 @@ suggested state.
 
 ## Inspection rules
 
-- Begin with a resting **Overview**. Selecting a region reveals its children;
-  selecting a leaf highlights it in the parent's context view. Preserve capture,
+- **UI map** begins with a resting **Overview** and folded tree. Selecting a
+  region reveals its children. Selecting a leaf highlights it in the parent's context view. Preserve capture,
   crop and scale when the current view already contains the leaf. Change capture
   only to reveal an unavailable state. Explicit visual ownership may use another
   ancestor when the inventory parent is not the useful context.
@@ -62,7 +76,8 @@ suggested state.
 
 ## Comparison rules
 
-The local **Changes** toolbar groups **Original** and authored proposals with
+In the map and journeys, the local **Changes** toolbar groups **Original**
+and authored proposals with
 **In place** and **Pair** modes. Offer only changes affecting the selection or
 its descendants. Closing Changes returns to the normal context view.
 
@@ -74,20 +89,21 @@ aspect ratio and available space, keeping text readable. A wide, shallow crop
 usually stacks; a tall crop usually uses columns. Window width alone is
 insufficient.
 
-Mark changed ROIs with the same code-styled IDs in both images. Frame related
-parts together: a spacing change needs both neighbors. Match state, framing and
+Use the same component IDs across both captures. In exploration show the IDs.
+In Review keep badges off the pixels. Frame related parts together. A spacing
+change needs both neighbors. Match state, framing and
 logical scale, accounting for density. Dimensions/density are readiness data;
 show only an unverified-scale warning when missing, not a success badge. Label
-Original and Proposed; identify the proposed image as a model. Ordinary views
+models as proposed and distinguish captured updates. Ordinary views
 use a plain image-context label, such as **Image: Answer reader**.
 
-Comparison overlays use the attached caption for identity, leaving the images
+Map and journey comparisons use the attached caption for identity, leaving the images
 and reasoning unobstructed by a second info card. Let aligned pixels and
 highlights show the change. Show concise reasoning below at normal body size:
 **Pro** in green for the benefit and **Con** in red for a material trade-off.
 Labels carry the meaning independently of color. Keep a current impact labelled
-**Impact** when no proposed benefit is recorded. Evidence, source notes and
-authoring instructions remain in the report data, outside the comparison UI.
+**Impact** when no proposed benefit is recorded. Show the observation in
+Review. Keep source notes and authoring instructions outside the comparison UI.
 Wider context stays reachable from Overview.
 
 ## Inline data
@@ -105,7 +121,8 @@ owns each component ID across tree, table, journey and finding.
   `shortName` names a local state. `focus` is a contextual `{x,y,w,h}` crop in
   capture percentages. `note` and `origin` retain source context for authors;
   `origin` distinguishes Capture/Fixture/Model in the evidence record. A
-  proposed screen's `basedOn` names its current counterpart.
+  proposed screen's `basedOn` names its current counterpart. Use `label` on a
+  verified update (e.g. “Updated · Chrome”) to replace the model label.
 - Comparison captures require pixel `width`, `height` and `pixelRatio` (device
   pixels per logical point). Match logical scale rather than independently
   stretching each crop to fill its pane.
@@ -138,6 +155,21 @@ owns each component ID across tree, table, journey and finding.
   remain optional author notes; the viewer uses images and highlights. Preserve
   IDs' meaning; record splits/merges explicitly.
 
+### Finding details
+
+| Optional field | Meaning |
+| --- | --- |
+| `decision` | `open`, `accepted`, `retained` or `declined`. Use the same finding ID on revision. Legacy keep, retained and verified statuses are grouped with decisions. Other legacy records remain available for discussion. |
+| `conditions` | What stayed fixed for this comparison. Without it or a limitation the viewer flags unrecorded conditions. |
+| `limitation` | Name changed inputs and restrict the conclusion. Required for a mismatched `basedOn`. |
+| `verification` | Outcome of repeating the original task, what is still uncertain and whether a person assessed the result. |
+| `alternatives[]` | Additional `{proposedScreen, proposal, tradeoff, benefit?}` records beside the main proposal. Give each screen a distinct short name. All options share the finding's baseline, conditions, targets and limits. |
+| `recording`, `demo` | Relative MP4/WebM and HTML files inside the review directory. Use simple file names with letters, digits, dots, underscores or hyphens. Keep demos self-contained and free of live actions. Provide captions for speech and a text equivalent in the finding. |
+
+The author records decisions after feedback. Preserve the accepted option as the
+primary proposal and keep unrelated open issues separate. Keep status and
+decision distinct, since an accepted design may still await implementation.
+
 A faithful HTML reconstruction may bind these records to its real components. It
 remains a discussion model, not live product acceptance.
 
@@ -161,8 +193,13 @@ structural stage. Blocking diagnostics exit 1 and identify the field and repair.
 Gaps never waive required evidence. The SHA-256 binds HTML bytes, not external
 captures, the installed app, usability or acceptance.
 
-Inspect the render: overview, folding, stable sibling context, visible peer
-cues, caption placement, table filters/previews/pinning, keyboard/touch access,
+Check the opening question, readable evidence, further findings and decisions.
+Exercise a finding without a proposal, context and journey links, return to
+the same case, comparison choices and any recording or demo. Inspect missing
+media and verify the claimed comparison conditions against the actual images.
+
+In the map and journeys inspect overview, folding, stable sibling context,
+visible peer cues, caption placement, table filters/previews/pinning, keyboard/touch access,
 journey markers, both comparison modes, adaptive pairing, stable switching and
 close behavior. Exercise missing/failed captures; check responsive ROI alignment
 and prevent overlays from blocking child targets.

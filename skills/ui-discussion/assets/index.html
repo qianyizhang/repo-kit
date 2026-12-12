@@ -990,6 +990,184 @@
       .table-thumb .image-area {
         height: 100%;
       }
+      .shell.review {
+        grid-template-columns: clamp(240px, 23vw, 330px) minmax(0, 1fr);
+      }
+      .review .workspace {
+        padding: 24px clamp(18px, 3vw, 52px);
+      }
+      .review h2 {
+        font-size: clamp(21px, 2vw, 30px);
+        letter-spacing: -0.55px;
+        line-height: 1.2;
+      }
+      .review .purpose {
+        font-size: 15px;
+        margin-top: 10px;
+        max-width: 80ch;
+        color: var(--ink);
+      }
+      .review .navigator {
+        padding: 16px 12px;
+      }
+      #review-list button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        margin: 0 0 5px;
+        border-color: transparent;
+        padding: 10px;
+        line-height: 1.4;
+        font-size: 14px;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      #review-list button[aria-current] {
+        color: #1948a5;
+        background: var(--selected);
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      #review-list img {
+        width: 66px;
+        height: 50px;
+        border-radius: 4px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+      }
+      #review-list details {
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+      }
+      #review-list summary {
+        padding: 12px 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #review-list details button {
+        font-size: 13px;
+        padding: 7px 10px;
+      }
+      .review .visual-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+      }
+      .review .stage {
+        width: min(100%, var(--fit, 100%));
+      }
+      .review [data-layout="vertical"] .stage {
+        width: min(100%, var(--half-fit, 100%));
+      }
+      .review .roi.change {
+        background: transparent;
+        border: 2px solid #ffcf3a;
+        box-shadow: 0 0 0 1px #423300;
+      }
+      .review .roi .badge,
+      .review .image-caption,
+      .review .visual-label {
+        display: none;
+      }
+      .review .visuals[data-layout]:not([data-layout="inplace"]) .visual-label {
+        display: flex;
+      }
+      .review .visuals {
+        background: #edf0f4;
+        border-radius: 9px;
+        padding: 16px;
+      }
+      .review .stage:focus-within {
+        outline: 2px solid var(--accent);
+      }
+      .review .roi:hover {
+        border-color: white;
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .review .roi:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: -5px;
+      }
+      #case-tools {
+        margin: 16px 0 10px;
+        font-size: 13px;
+      }
+      #case-tools button,
+      #case-tools a {
+        padding: 5px 10px;
+      }
+      #case-tools select {
+        max-width: 100%;
+        padding: 5px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+      }
+      #case-tools .context-link {
+        color: var(--accent);
+        border-color: transparent;
+        background: transparent;
+      }
+      #case-tools .context-link:hover {
+        text-decoration: underline;
+      }
+      #case-details {
+        display: grid;
+        gap: 7px;
+        max-width: 86ch;
+        margin: 18px 0;
+        font-size: 15px;
+      }
+      #case-details strong {
+        margin-right: 8px;
+      }
+      #related {
+        margin: 16px 0;
+      }
+      #case-video {
+        width: 100%;
+        max-height: 52vh;
+        background: #171b23;
+        border-radius: 8px;
+      }
+      #case-limit {
+        color: #804405;
+        margin: 0 0 10px;
+        font-size: 13px;
+      }
+      @media (max-width: 850px) {
+        .shell.review {
+          display: block;
+        }
+        .review .navigator {
+          position: static;
+          height: auto;
+          max-height: 27vh;
+          border-bottom: 1px solid var(--line);
+          padding: 8px 14px;
+        }
+        #review-list details {
+          margin-top: 4px;
+        }
+        #review-list img {
+          display: none;
+        }
+        #review-list > button {
+          font-size: 13px;
+          padding: 5px 8px;
+          margin: 0;
+        }
+        #review-list summary {
+          padding: 6px;
+        }
+        .review .workspace {
+          padding: 16px;
+        }
+        .review .visuals {
+          padding: 6px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1019,6 +1197,7 @@
         </details>
       </div>
       <nav class="topnav" aria-label="Review sections">
+        <button data-section="review" hidden>Review</button>
         <button data-section="ui" aria-pressed="true">UI map</button
         ><button data-section="ux" aria-pressed="false">UX journeys</button
         ><!-- MCP_REVIEW --><span class="hint"
@@ -1027,7 +1206,8 @@
       </nav>
     </header>
     <div class="shell">
-      <aside class="navigator" aria-label="Component navigator">
+      <aside class="navigator" aria-label="Review navigator">
+        <div id="review-list" hidden></div>
         <div id="component-navigation">
           <div class="nav-heading">
             <span class="small muted">Components</span>
@@ -1080,7 +1260,9 @@
         <div class="workspace-head">
           <div class="breadcrumbs" id="breadcrumbs"></div>
           <div class="row">
-            <h2 id="selection-title">Overview</h2>
+            <h2 id="selection-title" tabindex="-1" aria-live="polite">
+              Overview
+            </h2>
           </div>
           <p class="purpose" id="selection-purpose"></p>
           <div class="toolbar" id="visual-toolbar">
@@ -1105,6 +1287,9 @@
           </table>
         </div>
         <div id="detail-panel">
+          <div id="case-tools" class="row" hidden></div>
+          <p id="case-limit" hidden></p>
+          <div id="case-media" hidden></div>
           <div id="step-facts" class="step-facts" hidden></div>
           <div id="comparison-toolbar" class="comparison-toolbar" hidden>
             <button id="changes" aria-pressed="false">Changes</button>
@@ -1145,6 +1330,8 @@
               <p class="visual-note" id="proposed-note"></p>
             </section>
           </div>
+          <div id="case-details" hidden></div>
+          <div id="related" class="row" hidden></div>
           <section
             id="change-summary"
             class="change-summary"
@@ -1210,9 +1397,7 @@
         tableRegion = "",
         tableChanges = false,
         pinnedPreview = "";
-      const expanded = new Set(
-        model.elements.filter((e) => !e.parent).map((e) => e.id),
-      );
+      const expanded = new Set();
       const MAX_DETAIL_ZOOM = 1.5;
       let stageSequence = 0;
       function el(tag, text, cls) {
@@ -1261,11 +1446,12 @@
         );
       }
       function primaryFindings() {
-        return model.findings.filter(
-          (f) =>
-            !/^(?:retain(?:ed)?|keep|verified)\b/i.test(
-              f.status || f.kind || "",
-            ),
+        return model.findings.filter((f) =>
+          f.decision
+            ? f.decision === "open"
+            : !/^(?:retain(?:ed)?|keep|verified)\b/i.test(
+                f.status || f.kind || "",
+              ),
         );
       }
       function contains(parent, id) {
@@ -1295,6 +1481,7 @@
         return (s?.marks || []).filter((m) => ids.has(m.element));
       }
       function selectedFindings() {
+        if (section === "review") return [reviewCase];
         return primaryFindings().filter((f) => {
           if (section === "ux") {
             const st = currentStep();
@@ -1316,6 +1503,7 @@
         return selectedFindings().filter((f) => f.proposedScreen);
       }
       function comparisonFinding() {
+        if (section === "review") return reviewCase;
         const fs = comparisonFindings();
         return fs.find((f) => f.id === activeFinding) || fs[0];
       }
@@ -1714,6 +1902,20 @@
 
       function drawStage(target, s, crop, isProposed = false, options = {}) {
         const focusId = options.focusId ?? selected;
+        if (section === "review") {
+          const ratio =
+            s?.width && s?.height
+              ? (crop.w * s.width) / (crop.h * s.height)
+              : null;
+          $(target).style.setProperty(
+            "--fit",
+            ratio ? 52 * ratio + "vh" : "100%",
+          );
+          $(target).style.setProperty(
+            "--half-fit",
+            ratio ? 24 * ratio + "vh" : "100%",
+          );
+        }
         const finding =
           showChanges && activeFinding && !options.preview
             ? comparisonFinding()
@@ -1787,7 +1989,7 @@
           svg.setAttribute("role", "img");
           svg.setAttribute(
             "aria-label",
-            (isProposed ? "Proposed" : "Current") +
+            (isProposed ? s.label || "Proposed" : "Current") +
               " " +
               (focusId ? elements.get(focusId)?.name : s.name),
           );
@@ -1838,7 +2040,8 @@
             const b = button(
               "",
               () => {
-                if (!isProposed && !options.preview && !finding)
+                if (section === "review") inspectCase(e.id);
+                else if (!isProposed && !options.preview && !finding)
                   choose(e.id, s.id);
               },
               "roi" +
@@ -1876,7 +2079,7 @@
             layer.append(b);
           }
           imageArea.append(layer);
-          if (!options.thumbnail)
+          if (!options.thumbnail && section !== "review")
             layer.querySelectorAll(".roi").forEach(fitBadge);
           setCaption();
           if (
@@ -2155,6 +2358,16 @@
         recovery.append(extra);
         box.append(recovery);
       }
+      function bounds(ms) {
+        const x = Math.min(...ms.map((m) => m.x)),
+          y = Math.min(...ms.map((m) => m.y));
+        return {
+          x,
+          y,
+          w: Math.max(...ms.map((m) => m.x + m.w)) - x,
+          h: Math.max(...ms.map((m) => m.y + m.h)) - y,
+        };
+      }
       function matchedCrops(a, b) {
         const first = cropFor(a),
           second = cropFor(b);
@@ -2172,18 +2385,7 @@
             comparisonFinding()?.elements ||
             [];
           const ms = ids.map((id) => markFor(s, id)).filter(Boolean);
-          const m = ms.length
-            ? {
-                x: Math.min(...ms.map((m) => m.x)),
-                y: Math.min(...ms.map((m) => m.y)),
-                w:
-                  Math.max(...ms.map((m) => m.x + m.w)) -
-                  Math.min(...ms.map((m) => m.x)),
-                h:
-                  Math.max(...ms.map((m) => m.y + m.h)) -
-                  Math.min(...ms.map((m) => m.y)),
-              }
-            : crop;
+          const m = ms.length ? bounds(ms) : crop;
           return {
             x: (m.x * s.width) / 100 / s.pixelRatio,
             y: (m.y * s.height) / 100 / s.pixelRatio,
@@ -2194,17 +2396,286 @@
         const one = logical(a, first),
           two = logical(b, second),
           padding = 16;
-        const width = Math.max(one.w, two.w) + padding * 2;
-        const height = Math.max(one.h, two.h) + padding * 2;
+        const width =
+          Math.max(section === "review" ? 400 : 0, one.w, two.w) + padding * 2;
+        const height =
+          Math.max(section === "review" ? 140 : 0, one.h, two.h) + padding * 2;
         const framed = (s, rect) => ({
-          x: (((rect.x - padding) * s.pixelRatio) / s.width) * 100,
-          y: (((rect.y - padding) * s.pixelRatio) / s.height) * 100,
+          x:
+            (((rect.x -
+              (section === "review" ? (width - rect.w) / 2 : padding)) *
+              s.pixelRatio) /
+              s.width) *
+            100,
+          y:
+            (((rect.y -
+              (section === "review" ? (height - rect.h) / 2 : padding)) *
+              s.pixelRatio) /
+              s.height) *
+            100,
           w: ((width * s.pixelRatio) / s.width) * 100,
           h: ((height * s.pixelRatio) / s.height) * 100,
         });
         return { first: framed(a, one), second: framed(b, two), matched: true };
       }
+      // The author orders findings by impact. Decisions never disappear from the review.
+      let reviewCase,
+        reviewSource,
+        reviewVariant = 0,
+        reviewMode = "Original";
+      const caseLinks = new Map();
+      function setupReview() {
+        if (!model.findings.length) return;
+        document.querySelector('[data-section="review"]').hidden = false;
+        const open = primaryFindings();
+        const resolved = model.findings.filter((f) => !open.includes(f));
+        const list = $("review-list");
+        function addCases(items, heading) {
+          if (!items.length) return;
+          let group = list;
+          if (heading) {
+            group = el("details");
+            group.append(el("summary", heading + " · " + items.length));
+            list.append(group);
+          }
+          for (const f of items) {
+            const b = button("", () => openCase(f));
+            caseLinks.set(f.id, b);
+            if (!heading) {
+              const s = screens.get(f.screen);
+              const img = el("img");
+              img.alt = "";
+              img.onerror = () => (img.hidden = true);
+              img.src = s.image;
+              const mark = markFor(s, f.elements[0]);
+              if (mark)
+                img.style.objectPosition =
+                  mark.x + mark.w / 2 + "% " + (mark.y + mark.h / 2) + "%";
+              b.append(img);
+            }
+            b.append(el("span", f.title || f.kind));
+            group.append(b);
+          }
+        }
+        addCases(open.slice(0, 3));
+        addCases(open.slice(3), "More findings");
+        addCases(resolved, "Decisions");
+        reviewSource = reviewCase = open[0] || resolved[0];
+        section = "review";
+      }
+      function openCase(f) {
+        if (f.id !== reviewSource.id) {
+          reviewVariant = 0;
+          reviewMode = "Original";
+          reviewSource = reviewCase = f;
+        }
+        section = "review";
+        render();
+        caseLinks.get(f.id).scrollIntoView({ block: "nearest" });
+        window.scrollTo(0, 0);
+      }
+      function inspectCase(id, journey = false) {
+        section = journey ? "ux" : "ui";
+        selected = activeFinding = "";
+        showChanges = showProposed = false;
+        if (journey) {
+          if (reviewCase.journey) {
+            journeyId = reviewCase.journey;
+            stepIndex = reviewCase.step;
+          }
+          render();
+        } else {
+          screenId = reviewCase.screen;
+          selected = id;
+          mode = "tree";
+          openAncestors(id);
+          render();
+          $("component-tree")
+            .querySelector("[aria-current]")
+            ?.scrollIntoView({ block: "nearest" });
+        }
+        $("selection-title").focus();
+      }
+      function showLimit(f, proposed) {
+        const mismatch = proposed?.basedOn && proposed.basedOn !== f.screen;
+        const warning =
+          f.limitation ||
+          (mismatch
+            ? "Different baseline. Compare layout only."
+            : proposed && !f.conditions
+              ? "Comparison conditions unrecorded."
+              : "");
+        $("case-limit").hidden = !warning;
+        $("case-limit").textContent = warning;
+      }
+      function renderCase() {
+        const f = reviewCase,
+          current = screens.get(f.screen),
+          proposed = screens.get(f.proposedScreen);
+        selected = "";
+        screenId = f.screen;
+        activeFinding = f.id;
+        showChanges = true;
+        showProposed = false;
+        comparisonMode = "inplace";
+        document.querySelector(".workspace").style.minHeight = "";
+        for (const [id, b] of caseLinks) {
+          if (id === f.id) {
+            b.setAttribute("aria-current", "true");
+            const group = b.closest("details");
+            if (group) group.open = true;
+          } else b.removeAttribute("aria-current");
+        }
+        for (const id of [
+          "breadcrumbs",
+          "visual-toolbar",
+          "component-facts",
+          "source-details",
+          "comparison-toolbar",
+          "change-summary",
+        ])
+          $(id).hidden = true;
+        $("selection-title").textContent = f.title || f.kind;
+        $("selection-purpose").textContent = f.evidence;
+
+        const pair = proposed ? matchedCrops(current, proposed) : null;
+        const marks = (f.changedElements || f.elements)
+          .map((id) => markFor(current, id))
+          .filter(Boolean);
+        const crop = marks.length
+          ? contextCrop(current, padded(bounds(marks), 6))
+          : cropFor(current);
+        $("current-label").textContent = "Original";
+        $("after-label").textContent = proposed?.label || "Proposed · model";
+        drawStage("current-stage", current, pair?.first || crop);
+        if (pair) drawStage("proposed-stage", proposed, pair.second, true);
+        $("comparison-scale").hidden = !pair || pair.matched;
+        $("comparison-scale").textContent =
+          "Scale unverified · missing capture dimensions or density";
+        showLimit(f, proposed);
+        renderCaseDetails(f);
+        renderCaseTools(f, proposed);
+      }
+      function renderCaseTools(f, proposed) {
+        const tools = $("case-tools"),
+          media = $("case-media"),
+          modes = new Map();
+        tools.replaceChildren();
+        function display(mode) {
+          reviewMode = mode;
+          for (const [key, b] of modes)
+            b.setAttribute("aria-pressed", String(key === mode));
+          const playing = mode === "Recording";
+          media.hidden = !playing;
+          $("visuals").hidden = playing;
+          if (!playing) $("case-video")?.pause();
+          showProposed = mode === "Proposal" || mode === "Pair";
+          comparisonMode = mode === "Pair" ? "pair" : "inplace";
+          updateComparisonView();
+        }
+        if (proposed || f.recording) {
+          for (const mode of [
+            "Original",
+            ...(proposed ? ["Proposal", "Pair"] : []),
+            ...(f.recording ? ["Recording"] : []),
+          ]) {
+            const b = button(
+              mode === "Proposal" ? proposed.label || "Proposal" : mode,
+              () => display(mode),
+            );
+            tools.append(b);
+            modes.set(mode, b);
+          }
+        }
+        if (reviewSource.alternatives?.length) {
+          const select = el("select");
+          select.setAttribute("aria-label", "Alternative");
+          [reviewSource, ...reviewSource.alternatives].forEach((variant, i) => {
+            const s = screens.get(variant.proposedScreen);
+            select.append(
+              new Option(s.shortName || s.name, i, false, i === reviewVariant),
+            );
+          });
+          select.onchange = () => {
+            reviewVariant = select.selectedIndex;
+            const option = reviewSource.alternatives[reviewVariant - 1];
+            reviewCase = option
+              ? {
+                  ...reviewSource,
+                  proposedScreen: option.proposedScreen,
+                  proposal: option.proposal,
+                  tradeoff: option.tradeoff,
+                  benefit: option.benefit,
+                }
+              : reviewSource;
+            reviewMode = comparisonMode === "pair" ? "Pair" : "Proposal";
+            render();
+            $("case-tools").querySelector("select").focus();
+          };
+          tools.append(select);
+        }
+        if (f.recording) {
+          const video = el("video");
+          video.id = "case-video";
+          video.controls = true;
+          video.preload = "none";
+          video.setAttribute("aria-label", f.title || f.kind);
+          video.onerror = () => {
+            if (video.isConnected)
+              media.replaceChildren(
+                el(
+                  "p",
+                  "Recording unavailable. Return to Original to inspect the capture.",
+                ),
+              );
+          };
+          video.src = f.recording;
+          media.append(video);
+        }
+        if (f.demo) {
+          const link = el("a", "Try demo ↗");
+          link.href = f.demo;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          tools.append(link);
+        }
+        tools.append(
+          el("span", "", "spacer"),
+          button(
+            "In context",
+            () => inspectCase(f.elements[0]),
+            "context-link",
+          ),
+        );
+        if (f.journey)
+          tools.append(
+            button("Journey →", () => inspectCase(null, true), "context-link"),
+          );
+        display(reviewMode);
+      }
+      function renderCaseDetails(f) {
+        const details = $("case-details");
+        details.replaceChildren();
+        function line(label, value) {
+          if (!value) return;
+          const p = el("p");
+          p.append(el("strong", label), value);
+          details.append(p);
+        }
+        if (f.effect !== f.evidence) line("Impact", f.effect);
+        line(
+          f.decision && f.decision !== "open"
+            ? f.decision[0].toUpperCase() + f.decision.slice(1)
+            : "Recommendation",
+          f.proposal,
+        );
+        if (f.benefit !== f.proposal) line("Benefit", f.benefit);
+        line("Trade-off", f.tradeoff);
+        if (f.conditions) line("Held constant", f.conditions);
+        if (f.verification) line("Follow-up", f.verification);
+      }
       function renderVisual() {
+        if (section === "review") return renderCase();
         if (!showChanges || !activeFinding)
           document.querySelector(".workspace").style.minHeight = "";
         const s = screens.get(screenId),
@@ -2247,13 +2718,15 @@
         const f = showChanges && activeFinding ? comparisonFinding() : null;
         const proposed = f ? screens.get(f.proposedScreen) : null;
         const before = f ? screens.get(f.screen) : s;
+        if (f) showLimit(f, proposed);
+        else $("case-limit").hidden = true;
         const comparison = proposed ? matchedCrops(before, proposed) : null;
         $("comparison-scale").hidden = !comparison || comparison.matched;
         $("comparison-scale").textContent =
           "Scale unverified · capture dimensions or density are missing";
         if (comparison) {
           $("current-label").textContent = "Original";
-          $("after-label").textContent = "Proposed · model";
+          $("after-label").textContent = proposed.label || "Proposed · model";
         }
         drawStage(
           "current-stage",
@@ -2267,6 +2740,15 @@
       }
       function render() {
         hideHover();
+        const reviewing = section === "review";
+        document.querySelector(".shell").classList.toggle("review", reviewing);
+        for (const id of ["review-list", "case-tools", "case-details"])
+          $(id).hidden = !reviewing;
+        $("case-video")?.pause();
+        $("case-media").replaceChildren();
+        $("case-media").hidden = true;
+        $("case-limit").hidden = true;
+        $("visuals").hidden = false;
         $("component-navigation").hidden = section !== "ui";
         $("journey-navigation").hidden = section !== "ux";
         document
@@ -2285,7 +2767,20 @@
           renderJourney();
           screenId = currentStep()?.screen || overviewId;
         }
-        renderNavigator();
+        const related = $("related");
+        related.replaceChildren();
+        if (!reviewing && (selected || section === "ux")) {
+          for (const f of selectedFindings()) {
+            related.append(
+              button(f.title || f.kind, () => {
+                openCase(f);
+                $("selection-title").focus();
+              }),
+            );
+          }
+        }
+        related.hidden = !related.children.length;
+        if (section === "ui") renderNavigator();
         $("table-filters").hidden = section !== "ui" || mode !== "table";
         if (section === "ui" && mode === "table") {
           renderTable();
@@ -2348,10 +2843,13 @@
       document.querySelectorAll("[data-section]").forEach(
         (b) =>
           (b.onclick = () => {
+            if (section === b.dataset.section) return;
+            if (b.dataset.section === "review") return openCase(reviewCase);
             section = b.dataset.section;
             selected = "";
-            showProposed = false;
+            showChanges = showProposed = false;
             activeFinding = "";
+            screenId = overviewId;
             render();
           }),
       );
@@ -2418,6 +2916,7 @@
         tableChanges = $("filter-changes").checked;
         renderTable();
       };
+      setupReview();
       render();
     </script>
   </body>

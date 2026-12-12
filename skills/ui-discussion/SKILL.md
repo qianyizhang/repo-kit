@@ -1,24 +1,22 @@
 ---
 name: ui-discussion
 description:
-  Decompose an app into an exhaustive visual UI map and step-by-step UX
-  journeys, establish shared names, audit duplication and progressive
-  disclosure, then discuss redesign. Use for complex web, native and MCP app UI
-  reviews; simple cosmetic fixes do not need a round.
+  Review a complex web, native or MCP interface one problem at a time. Inspect
+  layout, user journeys and perceptible results, compare designs and preserve
+  decisions. Use for focused UX questions or full app audits.
 ---
 
-# UI/UX anatomy review
+# UI discussion
 
-Build shared understanding on two dimensions: **spatial layout (UI)** and
-**temporal behavior (UX)**. First show what is on the actual screen and name its
-parts. Then trace what the user does through those parts. A user story states a
-goal; a journey records the steps, cues and state changes that accomplish it.
+Lead with the most consequential question a user can judge from the evidence.
+For example, “Can you tell how many tabs will move before you drop them?”
+Show the drag preview with the selection and destination in context.
 
-Deliver one annotated review with **UI map** and **UX journeys**. The
-[review-surface contract](references/review-surface.md) owns the shared terms,
-inspection rules, comparison requirements and data schema. Keep inventory and
-findings inside those views. A prose digest or isolated happy-path prototype
-does not establish the required common ground.
+Deliver one annotated report. **Review** opens the first unresolved finding.
+**UI map** and **UX journeys** let the reader inspect its context and challenge
+the interpretation. Use the [review surface](references/review-surface.md)
+for the schema, interactions and readiness checks. Establish names and inspect
+the actual product before proposing a change.
 
 ## Recover context and scope
 
@@ -29,16 +27,20 @@ guide when it has its own binding. For MCP apps also read the applicable host
 guide. Keep the app's domain terms; propose clearer names only when current
 terms confuse.
 
-Default to the whole named app. Identify its surfaces, states and viewports,
-then inspect the rendered product and its source. Include menus, overlays,
-disclosures and conditional controls by opening them safely. If a full review
-needs multiple rounds, first show the surface inventory and propose staged
-coverage; keep the remaining surfaces explicitly pending. A bounded slice
-follows user-selected scope or an explicit access limit, not a preference for
-the easiest journey. Group included and missing coverage as short bullets in one
-collapsed disclosure. Keep the source/build evidence available inside it. A
-source-only map remains provisional. Use safe fixtures; distinguish fixture,
-test host and live.
+Choose the investigation from the request. State the boundary briefly.
+
+| Request | Inspect |
+| --- | --- |
+| One problem or perceptual effect | The relevant state, its neighbors, trigger, visible result and recovery |
+| Review a change | The affected journey, shared controls and adjacent states that could regress |
+| Redesign | Current difficulties, agreed constraints and comparable options for the same goal |
+| General app review | The whole named app, including hidden surfaces and all primary journeys |
+
+Expand a focused review when the same cause crosses boundaries. Map the included
+states exhaustively. For large audits, stage coverage and keep remaining surfaces
+explicitly pending. Put coverage, omissions and build provenance in Coverage.
+A source-only map is provisional. Identify fixture, test host or live evidence.
+Use safe inputs and open menus, overlays and conditional controls safely.
 
 Use the repository's temporary artifact home, otherwise
 `.artifacts/ui-discussion/<app>/<date>-<topic>/`, excluded from Git. Resume the
@@ -63,7 +65,7 @@ page for every registered tool, server-operation mapping, exact conversation
 fixtures, ordered data flows, logs and standalone behavior. Use the `mcp-app`
 skill when implementation or integration repair is part of the request.
 
-## 1. Map the spatial UI exhaustively
+## 1. Map the scoped UI
 
 Preserve the current layout's positions, grouping and hierarchy in a faithful
 HTML reconstruction or a captured screen with clickable overlays. Put stable IDs
@@ -119,7 +121,7 @@ routes; do not invent click savings.
 **Journey map ready:** each primary goal has a start-to-success path through the
 spatial map, with discoverable next actions and explicit state transitions.
 
-## 3. Audit both dimensions together
+## 3. Test the user’s experience
 
 Apply the UI/UX guide to the mapped evidence. Link each finding to element IDs,
 state and journey step, with a concrete effect and a possible improvement. For
@@ -140,20 +142,39 @@ impact.
   context to understand where they are. Hiding everything is not simplification.
   Hover previews need keyboard/touch access; consequential actions remain
   deliberate.
+- Check perception. What should the user notice, where and when? Exercise the
+  default state at the intended size. Separate a wired control, a measured change
+  and a difference a person can recognize. Record uncertainty where human
+  judgment is still needed.
 
-Keep observations, inferred problems and proposed solutions distinct. Structural
-coverage and interaction tests do not establish usability by themselves. The
-user can correct vocabulary, challenge findings or request a larger redesign.
+Choose evidence for that question.
+
+| Question | Evidence |
+| --- | --- |
+| Does the control compete with nearby actions? | A contextual crop and the whole screen available in the map |
+| Is the outcome predictable? | The cue immediately before commitment, the result and recovery in sequence |
+| Can I see the effect? | Matched A/B views of the same subject at default settings, with a specific visual target |
+| Does timing matter? | A short replay or safe interactive example with a static fallback and a description of the change |
+| Which design helps? | A default recommendation and materially different alternatives for the same starting state and goal |
+
+Hold unrelated inputs fixed, including data, viewport, camera, lighting and
+time where relevant. If the pair differs, state what it can establish. Recapture
+before claiming an isolated improvement. A pixel delta alone cannot establish
+perceptibility.
 
 ## 4. Discuss and revise
 
-Present the current map and primary journeys before or beside proposals. The
-tree and table are two views of the same inventory, not separate review
-destinations. Use local change highlights and aligned current/proposed detail
-comparisons; carry IDs across revisions and explain splits/merges. Build the
-proposed layout in its real spatial context, with state changes that let the
-user assess the journey. Do not replace the current map with the proposal or
-turn every part into a generic text card.
+Order open findings by impact. Put up to three distinct problems first.
+One finding owns the observation, consequence, recommendation, material
+trade-off and visual evidence for one decision. Give it a short, specific
+title. Link the actual journey step when behavior matters. A demonstrated
+problem can stand on its current capture alone. Avoid filling a quota.
+
+Show the strongest case immediately. Keep wider context available through
+the map and journeys. For an open choice compare alternatives in that case.
+Preserve accepted constraints and unchanged controls. Carry IDs across
+revisions and explain splits or merges. After a change, repeat the original
+task under comparable conditions and record the result and remaining limits.
 
 Resolve host annotations against the report revision, current/proposed view,
 element, state and journey step where applicable. Reconcile feedback into
@@ -163,9 +184,10 @@ reviewable proposal. An authorized implementation continues through the existing
 code owners and required verification. Installation and live-host acceptance are
 separate from prototype/source checks.
 
-Close with coverage, findings, dispositions, changed elements, verification
-limits and the next step. Code/tests/tokens own implemented behavior; existing
-design and glossary owners hold accepted intent and terms. A defect does not
+Close with the leading finding, a link to the review and material limits.
+Keep the full inventory and dispositions in the report. Code, tests and tokens
+own implemented behavior. Existing design and glossary owners hold accepted
+intent and terms. A defect does not
 rewrite intent. Promote accepted decisions and unresolved work to existing
 owners, then delete spent review bundles under the repository's artifact rules.
 A requested final review may remain one bundle for its named use; there is no
