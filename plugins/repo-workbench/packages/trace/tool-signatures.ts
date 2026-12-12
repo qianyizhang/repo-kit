@@ -51,60 +51,69 @@ export function literal(node: ts.Expression): Json | undefined {
   }
   return undefined;
 }
-export function toolSignatures(text: string, name: string): string[] {
-  if (text.length > 200000) return [];
-  if (name.startsWith('mcp__')) {
-    try {
-      const signature = toolSignature(name, JSON.parse(text));
-      return signature ? [signature] : [];
-    } catch {
-      return [];
-    }
-  }
-  if (!/(^|[.])exec$/.test(name)) return [];
-  const file = ts.createSourceFile(
-    'trace.js',
+export type ParsedCall = {
+  text: string;
+  name: string;
+  file?: ts.SourceFile;
+};
+
+export const syntaxLimit = 200000;
+const isWrapper = (name: string) => /(^|[.])exec$/.test(name);
+
+/** Share syntax only within this record. Never execute or retain the recorded script. */
+export function parseCall(text: string, name: string): ParsedCall {
+  if (!isWrapper(name) || text.length > syntaxLimit) return { text, name };
+  return {
     text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.JS,
-  );
-  const signatures = new Set<string>();
-  function visit(node: ts.Node) {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === 'tools' &&
-      node.arguments[0]
-    ) {
-      const args = literal(node.arguments[0]);
-      const signature = toolSignature(node.expression.name.text, args);
-      if (signature) signatures.add(signature);
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(file);
-  return [...signatures];
+    name,
+    file: ts.createSourceFile('trace.js', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS),
+  };
 }
 
 export type DynamicTool = { name: string; known: Record<string, Json> };
-export function wrapperTools(text: string): {
+export function analyzeTools(
+  { text, name, file }: ParsedCall,
+  namespace: string,
+): {
+  tools: string[];
   dynamic: DynamicTool[];
   parallelCalls?: number;
   sequentialCalls?: number;
 } {
-  if (text.length > 200000) return { dynamic: [] };
-  const file = ts.createSourceFile(
-    'trace.js',
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.JS,
-  );
+  const qualified = namespace ? namespace + '__' + name : name;
+  const signatures = new Set<string>();
+  if (qualified.startsWith('mcp__') && text.length <= syntaxLimit) {
+    try {
+      const signature = toolSignature(qualified, JSON.parse(text));
+      if (signature) signatures.add(signature);
+    } catch {
+      /* Malformed arguments provide no signature. */
+    }
+  }
+  if (!file) return { dynamic: [], tools: [...signatures] };
   const dynamic: DynamicTool[] = [],
     calls: ts.CallExpression[] = [],
     batches: ts.CallExpression[] = [];
+  const collectSignatures = isWrapper(qualified) && !qualified.startsWith('mcp__');
+  function recordTool(tool: string, argument: ts.Expression) {
+    if (!tool.startsWith('mcp__')) return;
+    const args = literal(argument);
+    if (args !== undefined) {
+      const signature = collectSignatures && toolSignature(tool, args);
+      if (signature) signatures.add(signature);
+      return;
+    }
+    const known: Record<string, Json> = {};
+    if (ts.isObjectLiteralExpression(argument)) {
+      for (const p of argument.properties) {
+        if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) {
+          const value = literal(p.initializer);
+          if (value !== undefined) known[p.name.text] = value;
+        }
+      }
+    }
+    dynamic.push({ name: tool, known });
+  }
   function visit(node: ts.Node) {
     if (
       ts.isCallExpression(node) &&
@@ -113,26 +122,7 @@ export function wrapperTools(text: string): {
     ) {
       if (node.expression.expression.text === 'tools') {
         calls.push(node);
-        const name = node.expression.name.text;
-        if (
-          name.startsWith('mcp__') &&
-          node.arguments[0] &&
-          literal(node.arguments[0]) === undefined
-        ) {
-          const known: Record<string, Json> = {};
-          if (ts.isObjectLiteralExpression(node.arguments[0])) {
-            for (const p of node.arguments[0].properties) {
-              if (
-                ts.isPropertyAssignment(p) &&
-                (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
-              ) {
-                const value = literal(p.initializer);
-                if (value !== undefined) known[p.name.text] = value;
-              }
-            }
-          }
-          dynamic.push({ name, known });
-        }
+        if (node.arguments[0]) recordTool(node.expression.name.text, node.arguments[0]);
       }
       if (
         node.expression.expression.text === 'Promise' &&
@@ -216,7 +206,7 @@ export function wrapperTools(text: string): {
     new Set(statements).size === calls.length
       ? calls.length
       : undefined;
-  return { dynamic, parallelCalls, sequentialCalls };
+  return { tools: [...signatures], dynamic, parallelCalls, sequentialCalls };
 }
 export function matchesDynamicTool(calls: DynamicTool[], native: { name: string; args: unknown }) {
   if (!native.args || typeof native.args !== 'object' || Array.isArray(native.args)) return false;

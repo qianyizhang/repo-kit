@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { literal } from './tool-signatures.ts';
+import { literal, type ParsedCall } from './tool-signatures.ts';
 import type { TraceEvent } from './contracts.ts';
 type Operation = {
   image: boolean;
@@ -18,7 +18,7 @@ const pathKey = (path: string, cwd?: string) => {
   return cwd ? resolve(cwd, path) : path;
 };
 /** Inspect syntax only. Never execute recorded scripts or resolve their paths on disk. */
-export function semanticOperation(text: string, name: string, cwd?: string): Operation {
+export function semanticOperation({ text, name, file }: ParsedCall, cwd?: string): Operation {
   const operation: Operation = {
     image: /(?:^|[._])view_image$/.test(name),
     patchPaths: [],
@@ -56,14 +56,7 @@ export function semanticOperation(text: string, name: string, cwd?: string): Ope
     }
   }
   if (/(?:^|[._])apply_patch$/.test(name)) patch(text);
-  if (!/(?:^|[.])exec$/.test(name) || text.length > 200000) return operation;
-  const file = ts.createSourceFile(
-    'trace.js',
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.JS,
-  );
+  if (!file) return operation;
   function visit(node: ts.Node) {
     if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
       if (node.expression.name.text === 'web__run' && node.arguments[0])

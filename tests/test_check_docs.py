@@ -1,18 +1,11 @@
 from __future__ import annotations
 
-import importlib.util
-import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
 
-SCRIPT = Path(__file__).parents[1] / "template" / "scripts" / "check_docs.py"
-SPEC = importlib.util.spec_from_file_location("check_docs", SCRIPT)
-assert SPEC and SPEC.loader
-check_docs = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = check_docs
-SPEC.loader.exec_module(check_docs)
+from template.scripts import check_docs
 
 METADATA = """---
 description: Example document.

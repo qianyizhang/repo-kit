@@ -1,0 +1,14 @@
+name: Set up Node
+description: Install the pinned Node version and optionally cache npm downloads.
+inputs:
+  cache-dependency-path:
+    description: Lockfiles for the npm cache. Omit for isolated install checks.
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version-file: '.nvmrc'
+        cache: ${{ inputs.cache-dependency-path && 'npm' || '' }}
+        cache-dependency-path: ${{ inputs.cache-dependency-path }}

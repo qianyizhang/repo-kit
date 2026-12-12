@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import copy
-import importlib.util
 import json
 import subprocess
 import sys
@@ -9,11 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import issue_queue as queue
+
 ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("issue_queue", ROOT / "scripts/issue_queue.py")
-queue = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = queue
-SPEC.loader.exec_module(queue)
 FIXTURE = ROOT / "tests/fixtures/issue_queue.json"
 NOW = queue.timestamp("2026-10-30T12:00:00Z")
 

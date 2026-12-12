@@ -1,25 +1,17 @@
 from __future__ import annotations
 
-import importlib.util
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+
+from tests.skill_scripts import load_script
 
 ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("ui_scaffold", ROOT / "skills/ui-discussion/scripts/scaffold.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-with patch.object(sys, "dont_write_bytecode", True):
-    SPEC.loader.exec_module(MODULE)
-VALIDATOR_SPEC = importlib.util.spec_from_file_location(
-    "ui_validate", ROOT / "skills/ui-discussion/scripts/validate.py"
-)
-VALIDATOR = importlib.util.module_from_spec(VALIDATOR_SPEC)
-with patch.object(sys, "dont_write_bytecode", True):
-    VALIDATOR_SPEC.loader.exec_module(VALIDATOR)
+MODULE = load_script("skills/ui-discussion/scripts/scaffold.py")
+VALIDATOR = load_script("skills/ui-discussion/scripts/validate.py")
 
 
 class UIDiscussionTest(unittest.TestCase):

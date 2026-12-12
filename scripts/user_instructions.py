@@ -148,6 +148,7 @@ def sync(
     home: Path,
     *,
     apply: bool = False,
+    preflight_against: Path | None = None,
     show_diff: bool = False,
     adopt: dict[str, str] | None = None,
     revision: str | None = None,
@@ -178,7 +179,7 @@ def sync(
     problems = []
     for name, data in desired.items():
         actual_hash = actual_hashes[name]
-        if actual[name] != data:
+        if preflight_against is None and actual[name] != data:
             print(f"{name}: {actual_hash or 'absent'} -> {desired_hashes[name]}")
             if show_diff:
                 print(
@@ -205,12 +206,15 @@ def sync(
                 f"review diff and reconcile before --adopt {name}=SHA256"
             )
     if problems:
-        if apply:
+        if apply or preflight_against is not None:
             raise ValueError("\n".join(problems))
         print("\n".join(problems))
         return False
     current = receipt is not None and not pending and installed == desired_hashes == actual_hashes
     metadata_current = receipt is not None and receipt.get("sourceRevision") == revision
+    if preflight_against is not None:
+        installation.check_destination(home, preflight_against, [*desired, RECEIPT, BACKUPS])
+        return True
     if not apply or (current and metadata_current):
         status = f"User instructions are current ({len(desired)} files)" if current else "Sync required"
         print(status + (" (interrupted update)" if pending else ""))

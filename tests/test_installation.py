@@ -63,7 +63,91 @@ class InstallationTest(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr + result.stdout)
 
     def status(self, revision: str = "HEAD") -> subprocess.CompletedProcess:
-        return self.cli("installation.py", "status", "--revision", revision, "--installed-root", str(self.skills))
+        return self.installation("status", "--revision", revision)
+
+    def installation(self, command: str, *options: str) -> subprocess.CompletedProcess:
+        return self.cli("installation.py", command, "--installed-root", str(self.skills), *options)
+
+    def test_combined_sync_and_diff_use_one_committed_revision(self) -> None:
+        revision = self.git("rev-parse", "HEAD")
+        (self.root / "user/AGENTS.md").write_text("work in progress")
+        result = self.installation("sync")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(0, self.status().returncode)
+        for skill in (False, True):
+            self.assertEqual(revision, json.loads(self.receipt(skill).read_text())["sourceRevision"])
+        installed = self.home / "AGENTS.md"
+        before = installed.read_bytes()
+        self.assertNotEqual(b"work in progress", before)
+        self.commit()
+        preview = self.installation("diff")
+        self.assertEqual(0, preview.returncode, preview.stdout)
+        self.assertIn("+work in progress", preview.stdout)
+        self.assertEqual(before, installed.read_bytes())
+        self.assertEqual(0, self.installation("sync", "--revision", revision).returncode)
+        self.assertEqual(0, self.status(revision).returncode)
+
+    def test_combined_sync_rejects_second_bundle_conflict_before_first_write(self) -> None:
+        (self.skills / "grilling").mkdir(parents=True)
+        result = self.installation("sync")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Unmanaged skill collision", result.stdout)
+        self.assertFalse(self.home.exists())
+        self.assertFalse(self.receipt(True).exists())
+        self.assertEqual(0, self.installation("sync", "--bundle", "instructions").returncode)
+        self.assertEqual(0, self.installation("status", "--bundle", "instructions").returncode)
+        self.assertFalse(self.receipt(True).exists())
+
+    def test_combined_sync_preserves_both_installations_on_drift(self) -> None:
+        self.install()
+        before = self.receipt().read_bytes()
+        (self.root / "user/AGENTS.md").write_text("new instructions")
+        self.commit()
+        edited = self.skills / "grilling/SKILL.md"
+        edited.write_text("local skill")
+        result = self.installation("sync")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("local edits", result.stdout)
+        self.assertEqual(before, self.receipt().read_bytes())
+        self.assertEqual("local skill", edited.read_text())
+        self.assertNotEqual("new instructions", (self.home / "AGENTS.md").read_text())
+
+    def test_instruction_conflict_blocks_combined_sync_but_allows_skills_only(self) -> None:
+        self.home.mkdir()
+        (self.home / "AGENTS.md").write_text("local")
+        self.assertEqual(1, self.installation("sync").returncode)
+        self.assertFalse(self.skills.exists())
+        self.assertEqual(0, self.installation("sync", "--bundle", "skills").returncode)
+        self.assertEqual(0, self.installation("status", "--bundle", "skills").returncode)
+        self.assertFalse(self.receipt().exists())
+
+    def test_first_install_checks_for_overlapping_managed_paths(self) -> None:
+        result = self.installation("sync", "--codex-home", str(self.skills / "grilling"))
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Overlapping", result.stdout)
+        self.assertFalse(self.skills.exists())
+        result = self.installation("sync", "--installed-root", str(self.home / "skills"))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_invalid_skill_destination_blocks_both_writes(self) -> None:
+        self.skills.write_text("file in the way")
+        result = self.installation("sync")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Expected a directory", result.stdout)
+        self.assertFalse(self.home.exists())
+        self.assertEqual("file in the way", self.skills.read_text())
+
+    def test_interruption_verdict_depends_on_bundle(self) -> None:
+        self.install()
+        data = json.loads(self.receipt().read_text())
+        data["pending"] = data["installed"]
+        self.receipt().write_text(json.dumps(data))
+        result = self.status()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Instructions: OUTDATED", result.stdout)
+        self.assertIn("interrupted update", result.stdout)
+        self.assertEqual(0, self.installation("sync").returncode)
+        self.assertEqual(0, self.status().returncode)
 
     def receipt(self, skill: bool = False) -> Path:
         return self.skills / ".repo-kit-skills.json" if skill else self.home / ".repo-kit-user-instructions.json"
@@ -192,7 +276,7 @@ class InstallationTest(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertNotIn("Traceback", result.stderr + result.stdout)
         self.assertEqual(before, self.receipt().read_bytes())
-        for invalid in ([], {}, {"schemaVersion": 1, "skills": [None]}):
+        for invalid in (None, [], {}, {"schemaVersion": 1, "skills": [None]}):
             self.receipt(True).write_text(json.dumps(invalid))
             result = self.status()
             self.assertEqual(1, result.returncode)
@@ -231,7 +315,10 @@ class InstallationTest(unittest.TestCase):
         extra.unlink()
         marker = self.skills / ".repo-kit-skills-interrupted.json"
         marker.write_text("{}")
-        self.assertEqual(1, self.status().returncode)
+        result = self.status()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Skills: ERROR: Interrupted installation", result.stdout)
+        self.assertEqual(1, self.installation("sync").returncode)
         self.assertTrue(marker.exists())
 
 

@@ -1,6 +1,6 @@
 import { compressedLog, logStream, readLogRanges } from '../logs/source.ts';
 import { readQuestions, questionResult, linkCompactions } from './native-tools.ts';
-import { toolSignature, toolSignatures, wrapperTools } from './tool-signatures.ts';
+import { toolSignature, parseCall, analyzeTools } from './tool-signatures.ts';
 import { semanticOperation, linkSemanticActions } from './semantic-links.ts';
 import { TurnTelemetry } from './telemetry.ts';
 import {
@@ -564,22 +564,16 @@ export async function normalizeSessionFile(
           type === 'response_item' &&
           ['function_call', 'custom_tool_call'].includes(payloadType)
         ) {
-          const plan = /(^|[.])exec$/.test(normalized.title)
-            ? wrapperTools(normalized.text)
-            : { dynamic: [] };
+          const call = parseCall(normalized.text, normalized.title);
+          const plan = analyzeTools(call, string(p.namespace));
           normalized.parallelCalls = plan.parallelCalls;
           normalized.sequentialCalls = plan.sequentialCalls;
-          operations.set(normalized.key, semanticOperation(normalized.text, normalized.title, cwd));
+          operations.set(normalized.key, semanticOperation(call, cwd));
           executionLinks.push({
             event: normalized,
-            commands: commandHashes(normalized.text, normalized.title),
+            commands: commandHashes(call),
             dynamicTools: plan.dynamic,
-            tools: toolSignatures(
-              normalized.text,
-              string(p.namespace)
-                ? string(p.namespace) + '__' + normalized.title
-                : normalized.title,
-            ),
+            tools: plan.tools,
           });
         }
         if (

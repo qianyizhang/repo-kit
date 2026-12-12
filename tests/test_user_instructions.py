@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import os
@@ -12,10 +11,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import user_instructions as MODULE
+
 ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("scripts.user_instructions", ROOT / "scripts/user_instructions.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
 
 
 class UserInstructionsTest(unittest.TestCase):

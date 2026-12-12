@@ -1,12 +1,16 @@
-import { matchesDynamicTool, type DynamicTool } from './tool-signatures.ts';
+import {
+  syntaxLimit,
+  matchesDynamicTool,
+  type DynamicTool,
+  type ParsedCall,
+} from './tool-signatures.ts';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import type { TraceEvent } from './contracts.ts';
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 /** Extract literal exec_command arguments without executing any trace code. Dynamic expressions stay unlinked. */
-export function commandHashes(text: string, name: string): string[] {
-  if (text.length > 200000) return [];
-  if (/exec_command$/.test(name)) {
+export function commandHashes({ text, name, file }: ParsedCall): string[] {
+  if (/exec_command$/.test(name) && text.length <= syntaxLimit) {
     try {
       const args = JSON.parse(text) as { cmd?: unknown };
       return typeof args.cmd === 'string' ? [hash(args.cmd)] : [];
@@ -14,14 +18,7 @@ export function commandHashes(text: string, name: string): string[] {
       return [];
     }
   }
-  if (!/(^|[.])exec$/.test(name)) return [];
-  const file = ts.createSourceFile(
-    'trace.js',
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.JS,
-  );
+  if (!file) return [];
   const found = new Set<string>();
   // A common batch shape uses a literal const array and a direct map callback.
   // Require only the declaration and map reference, so mutation/aliasing stays unlinked.

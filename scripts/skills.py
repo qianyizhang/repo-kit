@@ -172,11 +172,14 @@ def recover_installation(target: Path, skill_names: list[str], *, apply: bool) -
     if not marker.exists():
         return
     if not apply:
-        raise ValueError("Interrupted installation; run sync to verify recovery and retry")
+        raise ValueError(
+            "Interrupted installation; run sync --bundle skills via installation.py to verify recovery and retry"
+        )
     record = json.loads(marker.read_text())
     names = [*skill_names, "mattpocock-LICENSE", RECEIPT]
     if (
-        record.get("schemaVersion") != 1
+        not isinstance(record, dict)
+        or record.get("schemaVersion") != 1
         or not re.fullmatch(r"[a-f0-9]{16}(?:-[\w-]+)?", record["recovery"])
         or set(record["before"]) != set(names)
         or set(record["after"]) != set(names)
@@ -223,7 +226,13 @@ def recover_installation(target: Path, skill_names: list[str], *, apply: bool) -
 
 
 def sync(
-    root: Path, target: Path, *, apply: bool = False, show_diff: bool = False, revision: str | None = None
+    root: Path,
+    target: Path,
+    *,
+    apply: bool = False,
+    preflight_against: Path | None = None,
+    show_diff: bool = False,
+    revision: str | None = None,
 ) -> bool:
     lock, desired = bundle(root)
     revision = revision or installation.matching_revision(
@@ -238,10 +247,13 @@ def sync(
     receipt_path = target / RECEIPT
     if receipt_path.is_symlink():
         raise ValueError("Installation receipt must not be a symlink")
-    receipt = json.loads(receipt_path.read_text()) if receipt_path.exists() else None
+    receipt = None
+    if receipt_path.exists():
+        receipt = json.loads(receipt_path.read_text())
+        if not isinstance(receipt, dict):
+            raise ValueError("Invalid skill installation receipt")
     if receipt is not None and (
-        not isinstance(receipt, dict)
-        or receipt.get("schemaVersion") != 1
+        receipt.get("schemaVersion") != 1
         or not isinstance(receipt.get("skills"), list)
         or not all(isinstance(name, str) for name in receipt["skills"])
         or not set(receipt["skills"]) <= set(lock["skills"])
@@ -251,7 +263,7 @@ def sync(
     if receipt is not None and not installation.valid_revision(receipt.get("sourceRevision")):
         raise ValueError("Invalid installation source revision")
     actual = installed_files(target, lock["skills"])
-    if apply:
+    if apply or preflight_against is not None:
         added_names = set(lock["skills"]) - set(receipt["skills"] if receipt else ())
         if any((target / name).exists() for name in added_names):
             raise ValueError("Unmanaged skill collision; reconcile existing copies before installation")
@@ -259,6 +271,16 @@ def sync(
             raise ValueError("Unmanaged skill collision; reconcile existing copies before installation")
         if receipt and hashes(actual) != receipt["files"]:
             raise ValueError("Installed skills have local edits or missing files; preserve and reconcile them first")
+    backups = target.resolve().parent / ".repo-kit-skill-backups"
+    if (apply or preflight_against is not None) and (
+        backups.is_symlink() or (backups.exists() and not backups.is_dir())
+    ):
+        raise ValueError(f"Expected a real skill recovery directory: {backups}")
+    if preflight_against is not None:
+        installation.check_destination(
+            target, preflight_against, [*lock["skills"], "mattpocock-LICENSE", RECEIPT, INTERRUPTED]
+        )
+        return True
     changed = changes(actual, desired)
     for path in changed:
         action = "add" if path not in actual else "remove" if path not in desired else "change"
@@ -290,7 +312,7 @@ def sync(
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
             # Preserve the old managed installation for recovery from I/O failure.
-            recovery = target.resolve().parent / ".repo-kit-skill-backups" / lock_digest[:16]
+            recovery = backups / lock_digest[:16]
             if recovery.exists():
                 recovery = Path(tempfile.mkdtemp(prefix=lock_digest[:16] + "-", dir=recovery.parent))
             recovery.mkdir(parents=True, exist_ok=True)

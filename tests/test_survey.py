@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import subprocess
 import sys
@@ -10,14 +9,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location(
-    "repo_kit_survey", ROOT / ".codex/skills/maintain-repo-kit/scripts/survey.py"
-)
-assert SPEC and SPEC.loader
-survey = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = survey
-SPEC.loader.exec_module(survey)
+from tests.skill_scripts import load_script
+
+survey = load_script(".codex/skills/maintain-repo-kit/scripts/survey.py")
 
 
 class SurveyTest(unittest.TestCase):

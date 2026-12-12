@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import os
@@ -10,11 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPT = Path(__file__).parents[1] / "template" / "scripts" / "bootstrap_agents.py"
-SPEC = importlib.util.spec_from_file_location("bootstrap_agents", SCRIPT)
-assert SPEC and SPEC.loader
-bootstrap_agents = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(bootstrap_agents)
+from template.scripts import bootstrap_agents
 
 
 class BootstrapAgentsTest(unittest.TestCase):

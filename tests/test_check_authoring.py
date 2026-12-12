@@ -2,19 +2,12 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
-import importlib.util
 import io
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).parents[1] / "template" / "scripts" / "check_authoring.py"
-SPEC = importlib.util.spec_from_file_location("check_authoring", SCRIPT)
-assert SPEC and SPEC.loader
-check_authoring = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = check_authoring
-SPEC.loader.exec_module(check_authoring)
+from template.scripts import check_authoring
 
 
 class AuthoringCheckTest(unittest.TestCase):

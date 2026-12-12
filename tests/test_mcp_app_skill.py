@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -10,20 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from tests.skill_scripts import load_script
+
 ROOT = Path(__file__).parents[1]
-
-
-def load(name, path):
-    spec = importlib.util.spec_from_file_location(name, ROOT / path)
-    module = importlib.util.module_from_spec(spec)
-    with patch.object(sys, "dont_write_bytecode", True):
-        spec.loader.exec_module(module)
-    return module
-
-
-SCAFFOLD = load("mcp_scaffold", "skills/mcp-app/scripts/scaffold.py")
-REVIEW = load("mcp_review", "skills/ui-discussion/scripts/validate_integration.py")
-UI = load("ui_mcp_scaffold", "skills/ui-discussion/scripts/scaffold.py")
+SCAFFOLD = load_script("skills/mcp-app/scripts/scaffold.py")
+REVIEW = load_script("skills/ui-discussion/scripts/validate_integration.py")
+UI = load_script("skills/ui-discussion/scripts/scaffold.py")
 
 
 class MCPAppSkillTest(unittest.TestCase):

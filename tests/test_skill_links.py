@@ -1,18 +1,13 @@
 from __future__ import annotations
 
-import importlib.util
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from template.scripts import check_docs as DOC_RULES
+
 ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("link_doc_rules", ROOT / "template/scripts/check_docs.py")
-assert SPEC and SPEC.loader
-DOC_RULES = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = DOC_RULES
-SPEC.loader.exec_module(DOC_RULES)
 
 
 def local_link_errors(document: Path, root: Path) -> list[str]:

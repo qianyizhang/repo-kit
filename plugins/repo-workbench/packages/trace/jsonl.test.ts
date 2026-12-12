@@ -668,3 +668,40 @@ await test('native web and computed patch links require unique matching operatio
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+// A recognizable prefix alone must never establish the plan of an oversized or unrelated call.
+await test('exec planning respects the syntax limit, call kind and execution order', async () => {
+  const dir = await mkdtemp(resolve(tmpdir(), 'wrapper-plan-'));
+  try {
+    const path = resolve(dir, 'session.jsonl');
+    const parallel = 'await Promise.all([tools.view_image({}),tools.exec_command({cmd:"a"})])';
+    const rows = [
+      { type: 'session_meta', payload: { id: 'session' } },
+      { type: 'turn_context', payload: { turn_id: 'turn' } },
+      ...[
+        ['functions.exec', parallel.padEnd(200000)],
+        ['exec', parallel.padEnd(200001)],
+        ['other', parallel],
+        ['exec', 'await tools.view_image({}); await tools.exec_command({cmd:"b"});'],
+      ].map(([name, input], index) => ({
+        type: 'response_item',
+        payload: { type: 'custom_tool_call', name, input, call_id: String(index) },
+      })),
+    ];
+    await writeFile(path, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+    const trace = await normalizeSessionFile(path, 'session');
+    assert.deepEqual(
+      trace.turns.flatMap((turn) =>
+        turn.events.filter((e) => e.callId).map((e) => [e.parallelCalls, e.sequentialCalls]),
+      ),
+      [
+        [2, undefined],
+        [undefined, undefined],
+        [undefined, undefined],
+        [undefined, 2],
+      ],
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

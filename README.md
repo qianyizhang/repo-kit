@@ -7,7 +7,7 @@
 | Governance template | Shared rules and checks with repository-owned bindings | [Copier delivery](#apply-or-update) |
 | Repo Workbench | Local architecture, file inventory, session review and usage tools | [Workbench](plugins/repo-workbench/README.md) |
 
-- **Installed bundles** · [Version and integrity status](docs/installation.md)
+- **Installed bundles** · [Preview, sync and verify](docs/installation.md)
 - **Issue receipts** · [Read-only queue and readiness checks](docs/issue-queue.md)
 - **Maintenance** · [Repository rules](AGENTS.md) · [Ownership and decisions](docs/models.md) · [GitHub delivery](user/practices/github.md)
 - **Evidence** · [Artifact rules](user/practices/artifacts.md) · [Backlog](docs/backlog.md)

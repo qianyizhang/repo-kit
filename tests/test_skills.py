@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import shutil
@@ -12,10 +11,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import skills as MODULE
+
 ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("scripts.skill_sync", ROOT / "scripts/skills.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
 
 
 class SkillSyncTest(unittest.TestCase):
@@ -106,22 +104,18 @@ class SkillSyncTest(unittest.TestCase):
         source.write_text(source.read_text() + "\nUpdated after process exit.\n")
         MODULE.relock(self.root)
         code = """
-import importlib.util, os, sys
+import os, sys
 from pathlib import Path
-spec = importlib.util.spec_from_file_location('scripts.skills', sys.argv[1])
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
+from scripts import skills as module
 replace = module.os.replace
 def interrupted(src, dst):
     if Path(dst).name == 'improve-codebase-architecture' and '.repo-kit-stage-' in str(src):
         os._exit(73)
     return replace(src, dst)
 module.os.replace = interrupted
-module.sync(Path(sys.argv[2]), Path(sys.argv[3]), apply=True)
+module.sync(Path(sys.argv[1]), Path(sys.argv[2]), apply=True)
 """
-        result = subprocess.run(
-            [sys.executable, "-c", code, str(ROOT / "scripts/skills.py"), str(self.root), str(self.target)]
-        )
+        result = subprocess.run([sys.executable, "-c", code, str(self.root), str(self.target)], cwd=ROOT)
         self.assertEqual(73, result.returncode)
         replace = MODULE.os.replace
 

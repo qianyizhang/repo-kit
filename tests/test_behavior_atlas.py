@@ -1,18 +1,13 @@
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-ROOT = Path(__file__).parents[1]
-SPEC = importlib.util.spec_from_file_location("atlas_scaffold", ROOT / "skills/ui-discussion/scripts/scaffold_atlas.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-with patch.object(sys, "dont_write_bytecode", True):
-    SPEC.loader.exec_module(MODULE)
+from tests.skill_scripts import load_script
+
+MODULE = load_script("skills/ui-discussion/scripts/scaffold_atlas.py")
 
 
 class BehaviorAtlasTest(unittest.TestCase):
