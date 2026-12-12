@@ -20,7 +20,8 @@
 
 ## Delivery still open
 
-- **Authorized release** · Hosted CI at the exact revision, opt-in native Codex check, and installed-host acceptance after reload. [Workbench verification](../plugins/repo-workbench/README.md#maintain-and-verify)
+- **Workbench desktop acceptance** · On 12 December, [hosted CI](https://github.com/qianyizhang/repo-kit/actions/runs/48936903700), [fresh npm installs](https://github.com/qianyizhang/repo-kit/actions/runs/48936903658), the packed consumer and native discovery passed at `0939369`. User-wide 0.5.1 build `99f3c66c44bb` matched the npm installation, Codex cache, fresh server and UI resource. The existing chat still reported `66c992a7e7e4`.
+- **Next** · In a fresh chat verify the mounted panel and [Canvas send, proposal, Save and draft recovery](../plugins/repo-workbench/README.md#canvas-verification). The local fixture and [rollout](plugin-rollout.md) recovery details are in `.artifacts/workbench-acceptance/0939369/README.md` on the installing Mac.
 - **Scope** · Template propagation and downstream backlog edits are separate work.
 
 ### Repo-scoped Workbench activation

@@ -26,15 +26,10 @@ npm run preview
 
 ## Install as a Codex plugin
 
-```sh
-npm pack --pack-destination /tmp
-npm install --ignore-scripts --omit=dev --no-audit --no-fund \
-  --prefix "$HOME/.local/share/example-mcp-app" /tmp/<archive>.tgz
-# Add the package to the personal marketplace, then use the desktop-bundled CLI.
-codex plugin add example-mcp-app@personal --json
-```
+Use `docs/plugin-rollout.md` in the repo-kit checkout for the clean build, retained archive, installation, updates and rollback. Select `example-mcp-app`.
 
-- **Marketplace path** · `./.local/share/example-mcp-app/node_modules/@repo-kit/example-mcp-app` relative to the personal marketplace root. Preserve its other entries.
+After first installation add one local `example-mcp-app` entry to the personal marketplace at `./.local/share/example-mcp-app/node_modules/@repo-kit/example-mcp-app` relative to its root. Preserve other entries. Register the marketplace if needed, then run `codex plugin add example-mcp-app@personal --json` with the target profile’s CLI. Substitute the actual marketplace name when different.
+
 - **Activation** · One registration. Retire the old `mcp_servers.example_mcp_app` entry after verifying the packaged plugin. Reconnect and open **Example MCP App**.
 - **Runtime** · `plugin.json` owns identity. `mcp.json` starts stdio from `${PLUGIN_ROOT}`. Only `example_open` advertises the UI and attaches the HTML to metadata and result. Data calls preserve the mounted panel.
 - **Compatibility** · MCP Apps SDK 1.7.5 and MCP SDK 1.32.1. [Official SDK](https://github.com/modelcontextprotocol/ext-apps) · [Plugin packaging](https://developers.openai.com/plugins/build/plugins)

@@ -9,6 +9,7 @@
 | Repo Workbench | Local architecture, file inventory, session review and usage tools | [Workbench](plugins/repo-workbench/README.md) |
 
 - **Installed bundles** · [Preview, sync and verify](docs/installation.md)
+- **Codex plugins** · [Install, verify, refresh and roll back Workbench or Example](docs/plugin-rollout.md)
 - **Wheel inventory** · [Check local versions, wheel hashes and lockfiles](docs/wheel-rollout.md#check-local-wheel-adoption)
 - **Issue receipts** · [Read-only queue and readiness checks](docs/issue-queue.md)
 - **Maintenance** · [Repository rules](AGENTS.md) · [Ownership and decisions](docs/models.md) · [GitHub delivery](user/practices/github.md)

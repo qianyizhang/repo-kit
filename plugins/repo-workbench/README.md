@@ -18,18 +18,13 @@
 ## Install
 
 - **Output** · A local tarball with runtime code and UI assets. The delivered package has no production dependencies or install scripts.
-- **Source build** · Node 24.21+ from this directory.
-
-```sh
-npm ci --prefix ../mcp-app-runtime
-npm ci
-npm pack
-```
+- **Delivery** · The repo-kit checkout’s `docs/plugin-rollout.md` covers the clean build, retained archive, installation, updates and rollback. Select `repo-workbench`.
 
 ### User-wide
 
+After the first installation, register the package once.
+
 ```sh
-npm install --prefix "$HOME/.local/share/repo-workbench" /absolute/repo-kit-workbench-VERSION.tgz --ignore-scripts
 "$HOME/.local/share/repo-workbench/node_modules/.bin/repo-workbench" setup --scope user
 codex plugin marketplace add "$HOME"
 # Run the plugin add command printed by setup.
@@ -92,5 +87,5 @@ npx --no-install repo-workbench setup --scope repo
 - **Main journey** · Exercise source preview and edit, [proposal review](docs/canvas-design.md#proposal-comparison), stale edits, keyboard menus, export/import, Undo, Reload and panel close/reopen. Run the repository gate and Canvas browser suite.
 - **Visual comparisons** · Use matched before/after captures at 1440×1000 desktop and 740×950 compact desktop host. Use 390×844 for mobile comparisons when mobile is in scope. Use the same saved map, root selection and 80% zoom. Retain full screenshots, annotate report crops only and label simulated hosts.
 - **Accessibility** · Normal text contrast ≥4.5:1. Meaningful focus/control contrast ≥3:1. Check reduced motion and affected host and standalone themes. Existing comparison evidence covers dark close-button contrast and narrow light layout. App-wide claims need broader evidence.
-- **Desktop release smoke test** · After refreshing the updated plugin, open a disposable Canvas in a fresh chat and send a question to its owning chat. Apply the returned proposal and verify that Save writes the intended map. Leave a second edit unsaved, reload, and verify draft recovery in the same repository.
+- **Desktop release smoke test** · After refreshing the updated plugin, open a disposable Canvas in a fresh chat and send a question to its owning chat. Apply the returned proposal and verify that Save writes the intended map. Apply a second edit without saving. Refresh the same hosted view and verify that the draft returns while the saved map stays unchanged. The Canvas menu’s **Reload** discards the draft after confirmation.
 - **Evidence** · Record actual Codex acceptance separately from protocol and simulated-host results.
