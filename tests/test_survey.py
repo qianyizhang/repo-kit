@@ -59,6 +59,18 @@ class SurveyTest(unittest.TestCase):
             complete = survey.survey_consumer(self.repo, self.consumer)
         return complete, output.getvalue()
 
+    def test_remote_baseline_and_script_retirement_are_visible(self) -> None:
+        origin = "https://example.invalid/kit.git"
+        self.git(self.repo, "remote", "add", "origin", origin)
+        self.write(self.consumer, ".copier-answers.yml", f"_commit: baseline\n_src_path: {origin}\n")
+        self.assertEqual([self.consumer], survey.consumers(self.repo, self.parent))
+        self.git(self.repo, "rm", "template/scripts/check.py")
+        self.commit(self.repo)
+        complete, output = self.capture_consumer()
+        self.assertTrue(complete)
+        self.assertIn("Retired managed scripts (review consumers before update): `scripts/check.py`", output)
+        self.assertIn("Managed deltas from baseline: none", output)
+
     def test_rendered_bindings_are_explicitly_unassessed_without_fallback_noise(self) -> None:
         complete, output = self.capture_consumer()
         self.assertTrue(complete)

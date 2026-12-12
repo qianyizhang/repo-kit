@@ -2,7 +2,7 @@
 description: Portable doctrine for scoped authority, core models, toolchain layout, and governance propagation.
 scope: repo governance rules
 status: stable
-last_update: 2026-11-17
+last_update: 2026-12-12
 document_class: coordination
 ---
 
@@ -96,23 +96,23 @@ CLAUDE.md                 # discovery pointer to AGENTS.md
   symlinks into it; never maintain per-toolchain copies.
 - Resolve a symlink before deletion or bulk file operations near it.
 - `[tool.doc_governance.symlinks]` declares the expected map.
-  `scripts/bootstrap_agents.py` creates or repairs links and fails closed when a
+  `repo-kit bootstrap` creates or repairs links and fails closed when a
   real directory occupies a link path.
 
 ## Mechanical enforcement
 
-Portable scripts read repository-owned bindings from `pyproject.toml`:
+The pinned repo-kit wheel reads repository-owned bindings from `pyproject.toml`. Run commands from the repository root.
 
-- `scripts/check_docs.py` checks frontmatter classes and locations, deprecated
+- `repo-kit check docs` checks frontmatter classes and locations, deprecated
   status, links and repository paths, index routes, skill invocation metadata,
   work-item identity and lifecycle, and the symlink map.
   Inline Markdown links use document-relative or repository-root paths. Local
   destinations must resolve inside the repository, including through symlinks.
   The checker verifies ATX heading fragments and explicit HTML anchors in
   Markdown and skips top-level fenced examples. External URLs are outside this check.
-- `scripts/check_authoring.py` reports profile-scoped terminology and prose
+- `repo-kit check authoring` reports profile-scoped terminology and prose
   findings. It never edits text or becomes another vocabulary authority.
-- `scripts/check_file_sizes.py` reports advisory size findings for changed files.
+- `repo-kit check sizes` reports advisory size findings for changed files.
 - Import contracts enforce architecture; Ruff enforces the shared style
   baseline plus repository exceptions.
 
@@ -123,7 +123,7 @@ gate.
 
 ### File size warnings
 
-Run `python scripts/check_file_sizes.py` with the repository's Python (3.12 or
+Run `repo-kit check sizes` with the repository's Python (3.12 or
 later). It compares tracked working files, including staged additions, with
 `HEAD`. In PR checks, pass `--base <target-ref>` and fetch enough Git history
 to find the common ancestor. Keep this command separate from required checks;
@@ -158,7 +158,7 @@ command with built-in defaults without changing their configuration.
 
 ## Kit propagation
 
-`template/` is the portable product. External ideas and downstream corrections
+Copier delivers rules and seeds from `template/`. A separate versioned wheel delivers checks and bootstrap. External ideas and downstream corrections
 enter as candidates; only explicit promotion changes that product. A consumer's
 recorded Copier `_commit` is its reconciliation baseline. Tags are preferred
 stable checkpoints and release events, not the sole transfer authority.
@@ -173,7 +173,7 @@ Copier ownership is path-based, within the paths delivered by `template/`:
 - the exact `_skip_if_exists` list declares the consumer-owned exceptions;
   unrelated consumer paths remain outside kit ownership.
 
-Recreate a portable downstream correction minimally in the template. Never copy
+Recreate portable corrections in the owner of the rule or executable check. Never copy
 one consumer's vocabulary, paths, source identity, verification commands, or
 dirty working tree into another consumer. After selecting a new kit revision,
 reconcile seeded bindings deliberately and validate the managed result in each

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from template.scripts import bootstrap_agents
+from repo_kit.governance import bootstrap as bootstrap_agents
 
 
 class BootstrapAgentsTest(unittest.TestCase):

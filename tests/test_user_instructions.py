@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import user_instructions as MODULE
+from repo_kit.installation import instructions as MODULE
 
 ROOT = Path(__file__).parents[1]
 

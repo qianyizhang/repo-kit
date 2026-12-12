@@ -5,7 +5,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from template.scripts import check_docs
+from repo_kit.governance import documents as check_docs
 
 METADATA = """---
 description: Example document.

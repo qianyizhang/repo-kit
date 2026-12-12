@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import skills as MODULE
+from repo_kit.installation import skills as MODULE
 
 ROOT = Path(__file__).parents[1]
 
@@ -106,7 +106,7 @@ class SkillSyncTest(unittest.TestCase):
         code = """
 import os, sys
 from pathlib import Path
-from scripts import skills as module
+from repo_kit.installation import skills as module
 replace = module.os.replace
 def interrupted(src, dst):
     if Path(dst).name == 'improve-codebase-architecture' and '.repo-kit-stage-' in str(src):

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Profile-scoped, non-mutating technical-authoring checks.
 
 Portable rule behavior lives here. Consumer languages, glossary paths, target
@@ -479,7 +478,3 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(format_findings(findings))
     return 1 if any(finding.severity == "error" for finding in findings) else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

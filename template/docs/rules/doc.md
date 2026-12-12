@@ -2,7 +2,7 @@
 description: Rules for documentation, glossaries, and durable work-item records.
 scope: documentation rules
 status: stable
-last_update: 2026-10-24
+last_update: 2026-12-12
 document_class: coordination
 ---
 
@@ -91,7 +91,7 @@ to account for every deletion; use one only for a demonstrated remaining need.
 ## Work-item records
 
 Repo-kit owns the portable lifecycle and schema, enforced by
-[`check_docs.py`](../../scripts/check_docs.py). The repository owns its triage
+`repo-kit check docs`. The repository owns its triage
 tags, discovery page, and work-item directory. Set `work_items_dir` under
 `[tool.doc_governance]` in `pyproject.toml` to a repository-relative directory.
 The default is the directory used in the seeded backlog page. Each active or

@@ -1,6 +1,6 @@
 # Governance kit — copier template.
 # Deterministic file propagation for the portable governance layer (docs/rules/*,
-# checks, ruff_base.toml, and the Claude discovery pointer) plus one-time
+# ruff_base.toml, and the Claude discovery pointer) plus one-time
 # repository bindings (AGENTS.md, docs/index.md, backlog, glossary, and configuration).
 #
 # Delivered paths outside _skip_if_exists are kit-owned. `copier update` merges
@@ -24,31 +24,19 @@ _skip_if_exists:
   - pyproject-doc-governance.toml
 
 _message_after_copy: |
-  Governance kit applied.
-
-  Next steps (see README.md for the full adoption
-  procedure; replace <repo-python> with this repository's supported Python
-  invocation):
-    1. Merge `pyproject-doc-governance.toml` into your pyproject.toml,
-       then delete the seed file.
-    2. Keep specialized local skill copies in `.codex/skills/`, then run
-       `<repo-python> scripts/bootstrap_agents.py` to create the symlink layout.
-    3. Add frontmatter to authority docs and fill the repository bindings.
-    4. `<repo-python> scripts/check_docs.py` until green; wire it into `make lint`.
-    5. Review `[tool.authoring_check]`, then wire
-       `<repo-python> scripts/check_authoring.py` into a separate advisory target.
-    6. Run `<repo-python> scripts/check_file_sizes.py` for size warnings. In PR
-       checks pass `--base <target-ref>` with the common Git history available.
+  Governance rules and seeds applied. From the project root:
+    1. Install the reviewed repo-kit wheel as a locked development dependency.
+    2. Merge pyproject-doc-governance.toml into pyproject.toml and remove the seed.
+    3. Keep local skills under .codex/skills/ and run repo-kit bootstrap.
+    4. Fill in authority metadata and bindings. Add repo-kit check docs to lint.
+    5. Run repo-kit check authoring and repo-kit check sizes separately as advisories.
 
 _message_after_update: |
-  Kit files updated. AGENTS.md owns repository policy; CLAUDE.md only points to it.
-  For older baselines, reconcile both files using repo-kit's migration handoff.
-  Review local bindings before accepting the result. Then
-  replace <repo-python> with this repository's supported Python invocation and
-  run `<repo-python> scripts/check_docs.py`; if the symlink map changed, also run
-  `<repo-python> scripts/bootstrap_agents.py`.
-  The advisory `<repo-python> scripts/check_file_sizes.py` command uses defaults
-  with existing bindings; no configuration migration is required for it.
+  Review conflicts and local bindings. Keep repository policy in AGENTS.md.
+  Portable scripts have moved to the separately pinned repo-kit wheel. Migrate
+  Makefiles, hooks, CI and Python imports in the same change. Follow the repo-kit
+  migration handoff for older baselines. Run repo-kit bootstrap --check and
+  repo-kit check docs with the consumer's locked environment.
 
 project_name:
   type: str
@@ -61,6 +49,6 @@ project_tagline:
 code_dirs:
   type: str
   help: >-
-    Space-separated top-level dirs holding code/docs, used for check_docs path
+    Space-separated top-level dirs holding code/docs, used for document path
     validation (repo_path_dirs). Include .codex if you ship skills.
   default: "src scripts tests docs .codex"

@@ -1,8 +1,8 @@
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3.12)
-RUFF_PATHS := scripts template/scripts tests .codex/skills/maintain-repo-kit/scripts \
+RUFF_PATHS := scripts repo_kit tests .codex/skills/maintain-repo-kit/scripts \
 	$(wildcard skills/*/scripts) skills/r2-object-backup/assets/starter
 
-.PHONY: ci-check check-source test lint setup-check check-npm-install
+.PHONY: wheel ci-check check-source test lint setup-check check-npm-install
 
 ci-check: check-source test lint
 
@@ -21,3 +21,6 @@ setup-check:
 
 check-npm-install:
 	$(PYTHON) scripts/check_npm_install.py --revision HEAD
+
+wheel:
+	UV_CACHE_DIR=.cache/uv uv build --offline --wheel --no-sources --out-dir .artifacts/repo-kit-wheels

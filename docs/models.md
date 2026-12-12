@@ -2,7 +2,7 @@
 description: Core concepts and relationships governing repo-kit's evolution and distribution.
 scope: repo-kit core model
 status: stable
-last_update: 2026-10-24
+last_update: 2026-12-12
 document_class: coordination
 ---
 
@@ -15,7 +15,8 @@ document_class: coordination
 | **Candidate** | Evidence from local work, a consumer or an upstream. Explicit promotion recreates the smallest justified change in its product owner. |
 | **Personal instructions** | Repo-kit owns defaults in `user/`. Guarded sync delivers them at user scope. [Instruction maintenance](user-instructions.md) |
 | **Shared skills** | Repo-kit owns selection, adaptations, lock and user-scope delivery from `skills/`. [Skill maintenance](skill-suite.md) |
-| **Governance template** | Repo-kit owns portable rules, checks and bootstrap from `template/`. [Copier delivery](../README.md#apply-or-update) |
+| **Python package** | `repo_kit/` owns the CLI, checks and bootstrap. Each consumer controls its wheel version and configuration. [Rollout](wheel-rollout.md) |
+| **Governance template** | Repo-kit owns portable rules and binding seeds from `template/`. [Copier delivery](../README.md#apply-or-update) |
 | **Executable plugins** | Repo-kit owns tool behavior. npm and the user or repo catalog deliver the prebuilt package. [Workbench](../plugins/repo-workbench/README.md) |
 | **Consumer binding** | The repository owns local language, paths, policy, verification, maps, cases and evidence. |
 
@@ -34,6 +35,8 @@ document_class: coordination
 
 ## Delivery baseline
 
+- **Wheel** · A versioned development dependency with a consumer-relative path and recorded hash. The consumer owns this pin separately from Copier.
+
 - **Kit-managed** · Files delivered from `template/` outside Copier's `_skip_if_exists` list.
 - **Consumer-owned** · Seeded constitution, index, backlog, glossary and local configuration.
 - **Reconciliation** · `.copier-answers.yml` records `_commit`, the actual baseline. Tags mark preferred release checkpoints. [Older consumer migration](../.codex/skills/maintain-repo-kit/references/migration-handoff.md)
@@ -42,6 +45,7 @@ document_class: coordination
 
 | Decision | Rationale and owner |
 | --- | --- |
+| Wheel delivery · 12 December | Copied scripts tied executable upgrades to content migrations. Ship one reviewed wheel, migrate callers with script removal and admit one consumer at a time. Vendoring preserves offline use at the cost of a small binary per release. |
 | Scoped authority · 17 August | The concern's owner decides which evidence to accept. Promotion and downstream delivery require separate authorization. |
 | Bounded Campaigns · 17 August | Changing uncertainty across sessions needs a map linked to existing work and evidence. Adapted from Wayfinder. [Attribution](../.codex/skills/maintain-repo-kit/references/upstreams.md#mattpocockskills) |
 | Managed doctrine, local bindings · 17 August | Shared fixes propagate while local policy survives updates. The Copier seed list owns the boundary. |

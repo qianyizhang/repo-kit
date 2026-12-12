@@ -1,6 +1,6 @@
 # Merge this into your pyproject.toml, then delete this file.
-# `scripts/check_docs.py` and `scripts/bootstrap_agents.py` read these bindings;
-# the scripts stay portable, the repo-specific values live here.
+# `repo-kit check docs` and `repo-kit bootstrap` read these bindings;
+# the package stays portable and the repository owns these values.
 # Doctrine: docs/rules/governance.md "Mechanical enforcement".
 
 [tool.doc_governance]
@@ -95,7 +95,7 @@ sections = ["Intent", "Acceptance Criteria"]
 [tool.ruff]
 extend = "ruff_base.toml"
 
-# Optional settings for scripts/check_file_sizes.py. Set doc_lines, doc_words,
+# Optional settings for repo-kit check sizes. Set doc_lines, doc_words,
 # or code_lines to override the defaults. Exclusions match repository-relative paths.
 [tool.file_size_check]
 exclude_globs = []

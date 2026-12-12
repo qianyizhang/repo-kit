@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -22,6 +23,7 @@ class InstallationTest(unittest.TestCase):
         archive = subprocess.check_output(["git", "archive", "HEAD", "user", "skills", "skills-lock.json"], cwd=ROOT)
         with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
             stream.extractall(self.root, filter="data")
+        shutil.copytree(ROOT / "repo_kit", self.root / "repo_kit", ignore=shutil.ignore_patterns("__pycache__"))
         scripts = self.root / "scripts"
         scripts.mkdir()
         for name in ("installation.py", "skills.py", "user_instructions.py"):

@@ -2,7 +2,7 @@
 description: Portable doctrine for profile-scoped technical authoring checks without automatic rewriting.
 scope: authoring rules
 status: experimental
-last_update: 2026-09-12
+last_update: 2026-12-12
 document_class: coordination
 ---
 
@@ -60,8 +60,8 @@ interchangeable. A glossary without `Replaced terms` supplies no replacement rul
 
 ## checker boundary
 
-`scripts/check_docs.py` continues to own deterministic document structure.
-`scripts/check_authoring.py` owns profile-scoped prose findings. Keeping these
+`repo-kit check docs` continues to own deterministic document structure.
+`repo-kit check authoring` owns profile-scoped prose findings. Keeping these
 commands separate preserves trust in the structural gate while an authoring
 profile is calibrated.
 

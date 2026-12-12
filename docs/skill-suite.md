@@ -4,7 +4,7 @@
 | --- | --- |
 | [`skills/`](../skills/) | Shared skills and colocated source attribution and licenses |
 | [`skills-lock.json`](../skills-lock.json) | Local selection, file hashes, external baseline and declared adaptations |
-| [`scripts/skills.py`](../scripts/skills.py) | Matt Pocock import set, source validation and guarded delivery |
+| [`repo_kit/installation/skills.py`](../repo_kit/installation/skills.py) | Matt Pocock import set, source validation and guarded delivery |
 
 - **Delivery** · One installation per user. Repository skills and bindings stay local. Repo Workbench delivers its own plugin skills.
 - **Discovery here** · `maintain-repo-kit`.

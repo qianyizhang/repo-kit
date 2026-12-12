@@ -253,6 +253,12 @@ def survey_consumer(repo: Path, consumer: Path) -> bool:
     print(f"- Seeded deltas already absorbed: {format_paths(seeded_absorbed)}")
     print(f"- Seeded/local deltas needing review: {format_paths(seeded_review)}")
     print(f"- Rendered outputs not compared (manual binding review required): {format_paths(rendered)}")
+    retired = sorted(
+        path
+        for path in baseline_outputs.keys() - current_outputs.keys()
+        if path.startswith("scripts/") and not is_skipped(path, patterns)
+    )
+    print(f"- Retired managed scripts (review consumers before update): {format_paths(retired)}")
     print(f"- Managed drift from committed kit HEAD: {format_paths(current_drift)}")
     print(f"- Consumer-only skills: {format_paths(extra_skills)}")
     print()
@@ -261,9 +267,14 @@ def survey_consumer(repo: Path, consumer: Path) -> bool:
 
 def consumers(repo: Path, parent: Path) -> list[Path]:
     found: list[Path] = []
+    # Some consumers record this checkout's remote URL instead of its local path.
+    try:
+        origin = git_text(repo, "remote", "get-url", "origin")
+    except subprocess.CalledProcessError:
+        origin = None
     for answers in parent.glob("*/.copier-answers.yml"):
         source = answer_value(answers, "_src_path")
-        if source and Path(source).expanduser().resolve() == repo:
+        if source and (source == origin or Path(source).expanduser().resolve() == repo):
             found.append(answers.parent.resolve())
     return sorted(found)
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Report growth beyond the advisory size limits in changed Git files."""
 
 import argparse
@@ -11,7 +10,7 @@ from fnmatch import fnmatchcase
 from itertools import batched
 from pathlib import Path
 
-from check_docs import parse_frontmatter
+from .documents import parse_frontmatter
 
 DOC_SUFFIXES = frozenset(".md .mdx .markdown .rst .adoc".split())
 CODE_SUFFIXES = frozenset(
@@ -145,10 +144,10 @@ def report_sizes(root: Path, baseline: str, policy: Policy) -> None:
             print(f"[WARN] {label}: {'; '.join(over)}")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="HEAD", help="Compare with the merge base of HEAD and this Git ref")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
         baseline = git(root, "merge-base", "--", "HEAD", args.base).decode().strip()
@@ -156,7 +155,3 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         print(f"file-size-check: skipped or incomplete: {exc}", file=sys.stderr)
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

@@ -1,9 +1,9 @@
 name: Copier template smoke
 on:
   push:
-    paths: ['copier.yml', 'template/**', 'tests/test_template_smoke.py', '.github/actions/setup-python/**', '.github/workflows/template-smoke.yml']
+    paths: ['pyproject.toml', 'repo_kit/**', 'copier.yml', 'template/**', 'tests/test_template_smoke.py', '.github/actions/setup-python/**', '.github/workflows/template-smoke.yml']
   pull_request:
-    paths: ['copier.yml', 'template/**', 'tests/test_template_smoke.py', '.github/actions/setup-python/**', '.github/workflows/template-smoke.yml']
+    paths: ['pyproject.toml', 'repo_kit/**', 'copier.yml', 'template/**', 'tests/test_template_smoke.py', '.github/actions/setup-python/**', '.github/workflows/template-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read

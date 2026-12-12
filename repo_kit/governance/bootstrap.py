@@ -1,10 +1,9 @@
-#!/usr/bin/env python3
 """Create or repair the agent-toolchain symlink layout (doctrine: docs/rules/governance.md).
 
 INVARIANT: `.codex/` holds the real agent assets; every other discovery path
 (`.agents`, `.claude/skills`, …) is a **relative symlink into it**. The expected
 map lives in `pyproject.toml [tool.doc_governance.symlinks]` (the same block
-`check_docs.py` verifies), so this script and the linter never disagree.
+`repo-kit check docs` verifies), so this script and the linter never disagree.
 
 What it does, per declared link:
 - missing              → create the relative symlink;
@@ -15,26 +14,19 @@ What it does, per declared link:
   what to keep) that must not be silently clobbered.
 
 Usage:
-    python scripts/bootstrap_agents.py            # create/repair, fail closed on real paths
-    python scripts/bootstrap_agents.py --check     # report only, non-zero if any repair needed
+    repo-kit bootstrap            # create/repair, fail closed on real paths
+    repo-kit bootstrap --check     # report only, non-zero if any repair needed
 """
 
+import argparse
 import os
-import sys
-import tomllib
 from pathlib import Path
+
+from .config import bindings
 
 
 def load_symlinks(repo_root: Path) -> dict[str, str]:
-    pyproject = repo_root / "pyproject.toml"
-    try:
-        raw = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as e:
-        sys.exit(f"bootstrap_agents: cannot read {pyproject}: {e}")
-    cfg = raw.get("tool", {}).get("doc_governance")
-    if cfg is None:
-        sys.exit("bootstrap_agents: missing [tool.doc_governance] in pyproject.toml (see docs/rules/governance.md)")
-    return dict(cfg.get("symlinks", {}))
+    return dict(bindings(repo_root, "bootstrap_agents").get("symlinks", {}))
 
 
 def bootstrap(repo_root: Path, check_only: bool) -> int:
@@ -128,11 +120,8 @@ def bootstrap(repo_root: Path, check_only: bool) -> int:
     return 0
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
-    check_only = "--check" in sys.argv[1:]
-    return bootstrap(repo_root, check_only)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Set up repository agent discovery links.")
+    parser.add_argument("--check", action="store_true", help="Report needed repairs without writing")
+    args = parser.parse_args(argv)
+    return bootstrap(root or Path.cwd(), args.check)

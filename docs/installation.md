@@ -1,11 +1,13 @@
 # Install and verify user bundles
 
+Run from a repo-kit checkout. With the installed wheel, use `repo-kit status --kit PATH` and the same option for diff and sync. The checkout supplies the bundles. The original `scripts/installation.py` command remains available there.
+
 Use one local commit for personal instructions and shared skills. Review the diff before syncing.
 
 ```sh
-python3.12 scripts/installation.py diff
-python3.12 scripts/installation.py sync
-python3.12 scripts/installation.py status
+python3.12 -m repo_kit diff
+python3.12 -m repo_kit sync
+python3.12 -m repo_kit status
 ```
 
 - **Selection** · Defaults to both bundles at local `HEAD`. Use `--revision REF` for a reviewed commit, or `--bundle instructions` or `--bundle skills` to select one. Keep the same options across commands.

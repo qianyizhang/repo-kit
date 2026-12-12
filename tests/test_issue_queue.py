@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import issue_queue as queue
+from repo_kit import issues as queue
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests/fixtures/issue_queue.json"

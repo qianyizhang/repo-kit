@@ -16,7 +16,7 @@
 ## Run a fixture
 
 ```sh
-python3.12 scripts/issue_queue.py next --fixture tests/fixtures/issue_queue.json --now 2026-10-30T12:00:00Z
+python3.12 -m repo_kit issues next --fixture tests/fixtures/issue_queue.json --now 2026-10-30T12:00:00Z
 ```
 
 - **Expected** · `#7/build` qualifies. The matching preflight proof remains valid. A hold excludes publication. A stale running assignment needs investigation. An ordinary issue is unknown. Fixture `check` exits 1.
@@ -74,7 +74,7 @@ python3.12 scripts/issue_queue.py next --fixture tests/fixtures/issue_queue.json
 ## Optional GitHub reads and CI
 
 ```sh
-python3.12 scripts/issue_queue.py next --repo qianyizhang/repo-kit --json
+python3.12 -m repo_kit issues next --repo qianyizhang/repo-kit --json
 ```
 
 - **Read boundary** · Existing authorized `gh` credentials. Paginated `GET` requests for repository issues, explicitly referenced PRs and their current-head workflow runs. Access failures stop evaluation. [Issues API](https://docs.github.com/en/rest/issues/issues#list-repository-issues) · [Workflow runs API](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository)

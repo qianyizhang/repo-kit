@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from template.scripts import check_docs as DOC_RULES
+from repo_kit.governance import documents as DOC_RULES
 
 ROOT = Path(__file__).parents[1]
 

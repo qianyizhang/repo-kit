@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).parents[1] / "template/scripts/check_file_sizes.py"
+ROOT = Path(__file__).parents[1]
 
 
 class FileSizeCheckTest(unittest.TestCase):
@@ -33,7 +34,12 @@ class FileSizeCheckTest(unittest.TestCase):
 
     def check(self, *args: str) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), *args], cwd=self.root, capture_output=True, text=True, check=False
+            [sys.executable, "-m", "repo_kit", "check", "sizes", *args],
+            env=dict(os.environ, PYTHONPATH=str(ROOT)),
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         self.assertEqual(0, result.returncode, result.stderr)
         return result

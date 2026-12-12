@@ -115,6 +115,16 @@ class CopierTemplateSmokeTest(unittest.TestCase):
         run("git", "commit", "-m", "fixture v1", cwd=cls.source)
         run("git", "tag", FIXTURE_V1, cwd=cls.source)
 
+        # Install from the exact candidate index. No source checkout on the consumer's import path.
+        dist = cls.temp_root / "dist"
+        env = cls.temp_root / "tools"
+        run("uv", "build", "--offline", "--wheel", "--no-sources", "--out-dir", str(dist), cwd=cls.source)
+        (wheel,) = dist.glob("*.whl")
+        run("uv", "venv", "--offline", "--python", sys.executable, str(env), cwd=cls.temp_root)
+        cls.python = str(env / "bin/python")
+        cls.cli = str(env / "bin/repo-kit")
+        run("uv", "pip", "install", "--offline", "--no-index", "--python", cls.python, str(wheel), cwd=cls.temp_root)
+
         cls.managed_paths = (
             cls.source / "template/docs/rules/skill.md",
             cls.source / "template/docs/rules/governance.md",
@@ -149,10 +159,34 @@ class CopierTemplateSmokeTest(unittest.TestCase):
             cwd=ROOT,
         )
 
+    def assert_no_copied_checks(self, destination: Path) -> None:
+        for script in ("bootstrap_agents", "check_docs", "check_file_sizes", "check_authoring"):
+            self.assertFalse((destination / "scripts" / f"{script}.py").exists())
+
+    def test_wheel_is_standalone(self) -> None:
+        cwd = self.temp_root
+        version = tomllib.loads((self.source / "pyproject.toml").read_text())["project"]["version"]
+        self.assertEqual(run(self.cli, "--version", cwd=cwd).stdout.strip(), f"repo-kit {version}")
+        run(self.python, "-I", "-m", "repo_kit", "check", "--help", cwd=cwd)
+        fixture = self.source / "tests/fixtures/issue_queue.json"
+        result = run(
+            self.cli, "issues", "next", "--fixture", str(fixture), "--now", "2026-10-30T12:00:00Z", "--json", cwd=cwd
+        )
+        self.assertIn("#7/build", json.loads(result.stdout)["selected"])
+        with self.assertRaisesRegex(AssertionError, "repo-kit checkout"):
+            run(self.cli, "sync", "--codex-home", str(cwd / "unused"), "--installed-root", str(cwd / "skills"), cwd=cwd)
+        self.assertFalse((cwd / "unused").exists())
+        args = ("--kit", str(self.source), "--codex-home", str(cwd / "codex"), "--installed-root", str(cwd / "skills"))
+        run(self.cli, "diff", *args, cwd=cwd)
+        self.assertFalse((cwd / "skills").exists())
+        run(self.cli, "sync", *args, cwd=cwd)
+        self.assertEqual(run(self.cli, "status", *args, cwd=cwd).stdout.count(": CURRENT"), 2)
+
     def test_first_copy_passes_document_gate_and_accepts_advisory_records(self) -> None:
         destination = self.temp_root / "first-copy"
         self.copy(destination)
         (destination / "pyproject-doc-governance.toml").replace(destination / "pyproject.toml")
+        self.assert_no_copied_checks(destination)
         self.assertIn("Rendered smoke project.", (destination / "AGENTS.md").read_text())
         self.assertNotIn("project_slug:", (destination / ".copier-answers.yml").read_text())
         self.assertEqual((ROOT / "template/CLAUDE.md").read_text(), (destination / "CLAUDE.md").read_text())
@@ -163,8 +197,11 @@ class CopierTemplateSmokeTest(unittest.TestCase):
         self.assertNotIn("CLAUDE.md", authority)
         self.assertFalse((destination / "docs/rules/python.md").exists())
 
-        run(sys.executable, "scripts/bootstrap_agents.py", cwd=destination)
-        run(sys.executable, "scripts/check_docs.py", cwd=destination)
+        with self.assertRaisesRegex(AssertionError, "repair|missing|Missing"):
+            run(self.cli, "bootstrap", "--check", cwd=destination)
+        run(self.cli, "bootstrap", cwd=destination)
+        run(self.cli, "check", "docs", cwd=destination)
+        run(self.cli, "check", "authoring", "--json", cwd=destination)
 
         # Exercise the managed contract itself as a runnable example. Local
         # binding selects the folder while the shipped checker owns the schema.
@@ -179,10 +216,10 @@ class CopierTemplateSmokeTest(unittest.TestCase):
         example = re.search(r"(?ms)^### Record shape\s+```markdown\n(.*?)^```$", contract)
         self.assertIsNotNone(example)
         work_item.write_text(example.group(1))
-        run(sys.executable, "scripts/check_docs.py", cwd=destination)
+        run(self.cli, "check", "docs", cwd=destination)
         work_item.write_text(example.group(1).replace("work_kind: build", "work_kind: local-kind"))
         with self.assertRaisesRegex(AssertionError, "invalid work_kind 'local-kind'"):
-            run(sys.executable, "scripts/check_docs.py", cwd=destination)
+            run(self.cli, "check", "docs", cwd=destination)
         work_item.write_text(example.group(1).replace("tags: tag-a, tag-b", "tags: local-priority"))
 
         campaign_dir = destination / "records" / "campaigns"
@@ -226,11 +263,11 @@ document_class: coordination
 """,
             encoding="utf-8",
         )
-        run(sys.executable, "scripts/check_docs.py", cwd=destination)
+        run(self.cli, "check", "docs", cwd=destination)
         pilot = campaign_dir / "pilot.md"
         pilot.write_text(pilot.read_text() + "\n[Broken anchor](#missing-heading)\n", encoding="utf-8")
         with self.assertRaisesRegex(AssertionError, "Missing heading or anchor"):
-            run(sys.executable, "scripts/check_docs.py", cwd=destination)
+            run(self.cli, "check", "docs", cwd=destination)
 
     def test_first_copy_delivers_advisory_size_check(self) -> None:
         destination = self.temp_root / "file-size-check"
@@ -252,7 +289,7 @@ document_class: coordination
         (destination / "example.py").write_text("x = 1\n" * 1001, encoding="utf-8")
         run("git", "add", "example.py", cwd=destination)
 
-        result = run(sys.executable, "scripts/check_file_sizes.py", cwd=destination)
+        result = run(self.cli, "check", "sizes", cwd=destination)
         self.assertIn("[WARN] example.py: 0 -> 1001 lines (cap 1000)", result.stdout)
 
     def test_update_manages_governance_and_preserves_bindings(self) -> None:
@@ -317,6 +354,7 @@ document_class: coordination
         run("git", "commit", "-m", "reconcile local policy into AGENTS", cwd=destination)
 
         copier("update", "--trust", "--defaults", "--vcs-ref", FIXTURE_V1, cwd=destination)
+        self.assert_no_copied_checks(destination)
         self.assertEqual(backlog_path.read_bytes(), local_backlog)
         self.assertIn("### Work status and kind", (destination / "docs/rules/doc.md").read_text())
         self.assertNotIn("project_slug:", answers.read_text())
@@ -327,9 +365,9 @@ document_class: coordination
         self.assertIn(local_setting, config_path.read_text(encoding="utf-8"))
         self.assertFalse((destination / ".codex/skills/handoff/SKILL.md").exists())
         self.assertFalse((destination / "docs/rules/python.md").exists())
-        run(sys.executable, "scripts/bootstrap_agents.py", cwd=destination)
+        run(self.cli, "bootstrap", cwd=destination)
         before = subprocess.run(
-            [sys.executable, "scripts/check_docs.py"], cwd=destination, text=True, capture_output=True, check=False
+            [self.cli, "check", "docs"], cwd=destination, text=True, capture_output=True, check=False
         )
         self.assertNotEqual(before.returncode, 0, "preserved historical bindings need semantic reconciliation")
         self.assertIn("[FAIL]", before.stdout)
@@ -346,8 +384,8 @@ document_class: coordination
             (reference / "pyproject-doc-governance.toml").read_text(encoding="utf-8") + local_setting,
             encoding="utf-8",
         )
-        run(sys.executable, "scripts/check_docs.py", cwd=destination)
-        run(sys.executable, "scripts/bootstrap_agents.py", "--check", cwd=destination)
+        run(self.cli, "check", "docs", cwd=destination)
+        run(self.cli, "bootstrap", "--check", cwd=destination)
         self.assertIn(local_marker, constitution.read_text(encoding="utf-8"))
         self.assertIn(independent_rule, constitution.read_text())
         self.assertIn(local_marker, glossary.read_text(encoding="utf-8"))

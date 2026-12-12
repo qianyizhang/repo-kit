@@ -1,0 +1,16 @@
+[project]
+name = "repo-kit"
+version = "0.1.0"
+description = "Repository governance checks and repo-kit maintenance commands"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+repo-kit = "repo_kit.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

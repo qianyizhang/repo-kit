@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from template.scripts import check_authoring
+from repo_kit.governance import authoring as check_authoring
 
 
 class AuthoringCheckTest(unittest.TestCase):

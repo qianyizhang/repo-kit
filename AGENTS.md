@@ -5,6 +5,7 @@ when present; local contracts and checks below still apply.
 
 - Personal defaults: follow [instruction maintenance](docs/user-instructions.md).
 - Shared skills: follow [skill maintenance](docs/skill-suite.md).
+- Python CLI and checks: `repo_kit/` owns executable behavior. Follow [wheel rollout](docs/wheel-rollout.md).
 - Governance delivery: `template/` and `copier.yml` own managed files and seeds.
 - Workbench: follow [plugin instructions](plugins/repo-workbench/README.md).
 
