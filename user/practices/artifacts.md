@@ -5,6 +5,7 @@
 | Source, active contracts, useful fixtures and behavior tests | Keep in Git. |
 | Release, accepted design, consequential finding or usable end-to-end result | One bundle per major outcome. Its README records result, source revision, check summary, limits and retention. Include only supporting files needed to use or verify it. |
 | Logs, working captures and intermediate reports | Temporary, under ignored `.artifacts/<outcome>/` where a bundle is useful. A routine check needs only its handoff result. |
+| PR review copies | Use [pull request artifacts](github.md#pull-request-artifacts) for selected evidence. Retain required evidence independently of GitHub’s preview. |
 | Durable evidence | Track a bundle when requested or needed for an active claim. Otherwise record the outcome in its existing owner. Keep hashes consumed by integrity, installation or provenance checks. |
 
 - **Image format** · Prefer WebP for raster images kept in Git to reduce bandwidth. Use PNG where a consumer or workflow requires it.

@@ -58,6 +58,14 @@
 - **Public brief** · Smallest evidence that supports the claim. Lead with the result in three to five short bullets when useful. Pair status colors with text. Distinguish observations, proposals and unverified claims such as clinical validity. [Show me](https://github.com/qianyizhang/repo-kit/blob/main/skills/show-me/SKILL.md)
 - **Full evidence** · Existing handoff or [artifact owner](artifacts.md).
 
+### Pull request artifacts
+
+Keep the verdict and material limits in the PR so readers without preview access can assess the change. When [PR artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) are available, prefer them for supporting comparisons, walkthroughs and verification reports.
+
+- **Format** · Use Markdown with [image or video attachments](https://github.com/github/gh-pr-artifact#markdown-attachments), or self-contained HTML for interaction. Aim for a body under 2 MB as a working budget. Check [current upload limits](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files) for the repository plan. Link large files from approved storage.
+- **Publish** · Check authorization and audience for the report, media and links. Use a stable name and specify the full tested commit when [publishing](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request). Inspect existing versions before updating. Verify the saved content, commit and media. If the preview is unavailable, link the approved evidence from the brief.
+- **Historical evidence** · Select useful records with a known PR and tested revision. Label the original result and limits, link the source and distinguish later reruns. Preserve originals under the [retention rules](artifacts.md). Do not assume unlimited storage, bandwidth or retention.
+
 ## Public brief templates
 
 **Issue**
