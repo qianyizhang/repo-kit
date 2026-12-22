@@ -5,9 +5,8 @@ description: Assess code, docs, dependencies and assets for pruning, deduplicati
 
 # Simplify repository
 
-Reduce maintenance and reader burden, not merely line count. Prefer subtraction,
-direct data flow and fewer concepts; retain abstractions or duplication that keep
-callers simpler. **No justified change** is a valid result.
+Prefer subtraction and direct data flow. Keep an abstraction or duplicate when it
+simplifies the calling code. **No justified change** is a valid result.
 
 ## Bound the cleanup
 
@@ -33,12 +32,30 @@ or recovery from Git alone does not establish that removal is safe.
 
 - **Code and dependencies:** check scripts, plugins and runtime/build use. Keep
   manifests and lockfiles consistent; preserve genuine test seams and domain rules.
-- **Generated assets and evidence:** establish inputs, regeneration and consumers;
-  retain unique measurements, active claims and explicit retention obligations.
-  Follow the existing artifact owner rather than creating another archive.
+- **Generated assets and evidence** · Separate active evidence, unresolved
+  defects and replay inputs from supporting review copies. Preserve unique
+  measurements and limits. Follow the active artifact and PR guidance.
 - **Documents:** retain unique decisions, rationale, caveats and operating steps.
   Consolidate rules into their owner; leave readily discoverable configuration
   facts with executable configuration. Preserve licenses and attribution.
+
+## Audit tracked assets when they drive the cost
+
+- Start from a named revision and the tracked inventory. Separate ordinary Git
+  files, hydrated LFS bytes and ignored local builds. Count repeated paths for
+  checkout size and distinct object IDs for unique payloads. Untracking files
+  leaves history and remote storage intact.
+- Group by current use. Trace the largest groups and anything with dedicated
+  readers back to a task. Check package globs, validation lists, release
+  manifests, published downloads and indirect lookups. A listing or original
+  checksum alone does not justify keeping a file in the checkout.
+- Try the cheapest lasting option first. Retire spent outputs. Reuse a canonical
+  input or existing recipe before adding a generator. Weigh the new code,
+  dependencies and replay cost against the bytes saved. Archive cold inputs
+  only when a continuing obligation needs them.
+- Report each material group's scope, savings, remaining consumer, proposed
+  action and required proof. Separate immediate cuts from compatibility
+  decisions. Keep raw inventories temporary unless a reader needs them.
 
 ## Name the outcome
 
@@ -47,9 +64,9 @@ When authorized, migrate remaining readers and remove the obsolete implementatio
 assets and supporting files in the same change. Rely on Git history for committed
 content once you confirm it contains what recovery needs.
 
-Archive separately only for a concrete need Git history cannot meet, such as
-required evidence, a rollback obligation or unique inputs outside Git. A Git LFS
-pointer alone cannot restore the payload. Name the reason for each exception.
+A Git LFS pointer alone cannot restore the payload. If the archive or replay
+claim cannot be demonstrated, keep the required original and continue with
+independent cuts.
 
 - **Retire** ends support for a feature, revision or interface. Name the replacement
   or the capability that goes away.
@@ -72,6 +89,12 @@ maintenance or storage saved after migration. Name the replacement, who would
 lose what, and the smallest migration and check that would allow a clean cut.
 Flag unknown external use.
 
+When the last task retires, remove its assets and the code maintained only for
+them together. Check viewers, adapters, aliases, validations, tests, policy
+exemptions and documentation. Preserve shared helpers and regression coverage
+for behavior that survives. A historical comparison can stay readable at its
+original revision without making the current product run its old format.
+
 ## Change and prove
 
 Work in coherent, verifiable slices. Migrate callers to the retained owner, verify
@@ -88,8 +111,10 @@ Use existing behavioral checks, establishing characterization before structural
 changes where coverage is missing. Preserve behavior-protecting tests; replace
 construction-coupled assertions only with equivalent contract coverage. Verify
 affected failure paths and consumers, not just a successful build. For generators,
-compare meaningful regenerated output; for delivered content, check relevant
-routes, references, rendering and packaging.
+start without the old output and compare the result at the required fidelity.
+For on-demand inputs, check both the checkout without those files and the
+restored consumer. Test missing inputs and conflicting local edits. Confirm packaging
+cannot silently omit required files and issued downloads still resolve.
 
 ## Close and stop
 
