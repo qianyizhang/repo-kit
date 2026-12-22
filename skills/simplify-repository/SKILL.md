@@ -1,6 +1,6 @@
 ---
 name: simplify-repository
-description: Assess whether code, docs, dependencies, or artifacts can be safely retired. Simplify repositories through evidence-backed pruning, deduplication, or refactoring while preserving behavior.
+description: Assess code, docs, dependencies and assets for pruning, deduplication or refactoring. Propose dropping costly backward compatibility when recent changes supersede old features or assets.
 ---
 
 # Simplify repository
@@ -40,10 +40,38 @@ or recovery from Git alone does not establish that removal is safe.
   Consolidate rules into their owner; leave readily discoverable configuration
   facts with executable configuration. Preserve licenses and attribution.
 
+## Name the outcome
+
+Use the same verbs for recommendations and completed work. Combine them when
+a change has more than one effect.
+
+- **Retire** ends support for a feature, revision or interface. Name the replacement
+  or the capability that goes away.
+- **Archive** moves material out of routine use. Identify the recovery location
+  and verify a restore before removing the working copy.
+- **Compact** reduces storage or maintenance while preserving supported use.
+  State what shrinks and how to check equivalence.
+- **Delete** removes a copy. Specify which copy and what, if anything, survives.
+  Delete disposable rebuilds directly when authorized and reproducible.
+
+## Look for backward compatibility worth dropping
+
+Even during routine simplification, check what recent changes supersede within
+scope. Follow the replacement back to old features, asset revisions, shims,
+formats and routes. Distinguish live obligations from tests, listings or build
+steps that exist solely to keep the old path alive.
+
+Propose worthwhile breaks separately from safe cleanup. Rank them by the
+maintenance or storage saved after migration. Name the replacement, who would
+lose what, and the smallest migration and check that would allow a clean cut.
+Flag unknown external use. Where policy permits, prefer moving remaining readers
+and dropping the old path together over maintaining both indefinitely.
+
 ## Change and prove
 
 Work in coherent, verifiable slices. Migrate callers to the retained owner, verify
-that path, then remove obsolete internal code. Exported compatibility changes need
+that path, then remove obsolete internal code. An audit alone authorizes no
+removals. Changing exported compatibility or breaking an accepted contract needs
 explicit authorization. Keep unrelated fixes, upgrades and formatting separate.
 
 Judge a refactor by total interface cost and knowledge pushed onto callers, not
