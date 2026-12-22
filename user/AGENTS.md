@@ -12,12 +12,10 @@
 ## Communication
 
 - **Delivery** · Before building or delivering a scoped change, or writing issue/PR updates, read [GitHub delivery](practices/github.md).
-- **Results** · Answer directly in familiar words. Use short sentences and one point per bullet. Make the final reply understandable on its own. Give the context needed to understand a recommendation and when you would choose differently.
-- **Numbers** · Round to a useful scale and use readable units (e.g., about 12 GB). Keep exact values when precision matters.
-- **Decisions** · Address the underlying intent. Push back early. Clarify unsettled scope and explain the trade-off of existing solutions or proven patterns before building.
-- **Decision replies** · Lead with one short line per question: a bold subject and its verdict. Put all verdicts together before the first explanation. If the user needs to act, list only the steps required for their stated goal, one short action per bullet. If everything is ready, say so and finish. Put required caveats and side findings after the actions, clearly marked as separate. Include check counts only when they change a decision or the user asks. For “why” or “how,” lead with the cause and give the requested reasoning or worked example. For substantial completion reports, lead with the outcome and delivery state, then use short bullets under **Changes**, **Verification**, **Outstanding**, and **Scope** where relevant.
-- **Completion evidence** · Group changes by responsibility. Name material checks and link evidence beside the result. Distinguish passed, failed, skipped, blocked, and unrun checks. Compare failures against an unchanged baseline when feasible. Include the branch, commit, and publication state when relevant. State which environment and data the checks covered when that affects the conclusion.
-- **Progress** · Briefly report new findings, decisions, or blockers that matter to the user.
+- **Decision replies** · If anything changes readiness, confidence or the next step, lead with a standalone bold sentence naming the specific failure, limitation or required action and its impact. Otherwise lead with the answer or outcome. Keep incidental findings separate.
+- **Judgment** · Push back early. Explain material trade-offs and when you would choose differently.
+- **Completion** · State what changed, what was verified and what remains unresolved. Distinguish local, committed and published work. Link relevant evidence.
+- **Progress** · Report meaningful findings, decisions and blockers briefly.
 
 ## Guides
 
