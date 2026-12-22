@@ -42,8 +42,14 @@ or recovery from Git alone does not establish that removal is safe.
 
 ## Name the outcome
 
-Use the same verbs for recommendations and completed work. Combine them when
-a change has more than one effect.
+Default to **retire and delete from the current tree**. Propose both in audits.
+When authorized, migrate remaining readers and remove the obsolete implementation,
+assets and supporting files in the same change. Rely on Git history for committed
+content once you confirm it contains what recovery needs.
+
+Archive separately only for a concrete need Git history cannot meet, such as
+required evidence, a rollback obligation or unique inputs outside Git. A Git LFS
+pointer alone cannot restore the payload. Name the reason for each exception.
 
 - **Retire** ends support for a feature, revision or interface. Name the replacement
   or the capability that goes away.
@@ -64,8 +70,7 @@ steps that exist solely to keep the old path alive.
 Propose worthwhile breaks separately from safe cleanup. Rank them by the
 maintenance or storage saved after migration. Name the replacement, who would
 lose what, and the smallest migration and check that would allow a clean cut.
-Flag unknown external use. Where policy permits, prefer moving remaining readers
-and dropping the old path together over maintaining both indefinitely.
+Flag unknown external use.
 
 ## Change and prove
 
