@@ -4,8 +4,8 @@
     "domain-modeling/SKILL.md": "Read applicable ADRs and record terms and decisions only within authorized write scope and repository rules.",
     "grilling/SKILL.md": "Reuse accepted decisions and scale factual exploration to the task.",
     "improve-codebase-architecture/SKILL.md": "Make delegation conditional, preserve discussion scope, load skills portably and automatically hand off Codex reports for browser annotation.",
-    "retro/SKILL.md": "Keep review separate from implementation; load skills portably and review affected boundaries.",
-    "writing-for-agents/SKILL.md": "Use Codex invocation policy and limit large reference reads to relevant sections or fields."
+    "retro/SKILL.md": "Separate review from implementation, inspect affected boundaries and consult writing guidance only for instruction, skill or routing findings.",
+    "writing-for-agents/SKILL.md": "Use a concise decision guide with targeted reads, behavioral acceptance cases and host-specific invocation rules for Codex, Claude and governed repository skills."
   },
   "files": {
     "antigravity-handoff/SKILL.md": "2d4656b28dd4c071c98fac69e05b5378d895c5db9706eafaae70aedf127d6a75",
@@ -75,7 +75,7 @@
     "reframe/LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
     "reframe/SKILL.md": "02277876ba277511c579cfd812aea0b5169dca3a99b5574933b385ed64587172",
     "reframe/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    "retro/SKILL.md": "4df08cfe9670661ce356eb1986de2638ac2bedb34493872c1f850e9a0bdd9bed",
+    "retro/SKILL.md": "bbac1855ec6d4dfa12811bba7a0f5e76770cdf0e65f070decc5325ba56294fc1",
     "retro/agents/openai.yaml": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
     "show-me/LICENSE": "5f13c18ea00ea5c1384f41745feeca774079164f7f59a92e4ac0899ad217b26f",
     "show-me/SKILL.md": "e2c08ee7108832ee39b28d4ff5deca99866c9b62e82dce36103d08c598265105",
@@ -126,7 +126,7 @@
     "wechat-article/agents/openai.yaml": "f82b9528a4d1e22dd26e04ef5d75c8b8fe489d05aaf357cc16cd2720c460125b",
     "wechat-article/scripts/fetch_wechat_article.py": "ef8f0e8c5399a2aab75d38a5005adbd307358ec78be490b1a1b2fdf343d15d82",
     "writing-for-agents/SKILL-MECHANICS.md": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
-    "writing-for-agents/SKILL.md": "4547ac06a3a53d2e626f482287cd8495f0adde762b640fb8850579f84dfa2798",
+    "writing-for-agents/SKILL.md": "baec539aa5dac705bf63fc872880d1965dda815ce672e18b63f9e5a2a08be430",
     "writing-for-agents/agents/openai.yaml": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b"
   },
   "schemaVersion": 2,

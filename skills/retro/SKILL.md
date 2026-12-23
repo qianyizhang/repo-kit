@@ -12,12 +12,10 @@ it. Keep completed fixes, current defects and proposed improvements distinct.
 
 ## Review the evidence
 
-1. Load `writing-for-agents` through the available skill mechanism, or read its
-   `SKILL.md` directly.
-2. Read primary sources for the requested sessions. Default to this session when
+1. Read primary sources for the requested sessions. Default to this session when
    none is named. Start with bounded summaries, then inspect the messages, actions
    and results needed to support each finding. Report coverage and gaps.
-3. Check current owners and verification commands before proposing a change.
+2. Check current owners and verification commands before proposing a change.
    Historical failures may already be fixed. A repeated manual workaround may
    indicate an existing check is unwired rather than a new rule is needed.
 
@@ -32,6 +30,10 @@ it. Keep completed fixes, current defects and proposed improvements distinct.
   A reviewer needs the task, local contracts and enough surrounding code to assess
   failure paths. Reserve review prose for judgment that checks cannot replace.
 - **Instructions:** compare loaded defaults, repository bindings and invoked skills.
+  Skip `writing-for-agents` for findings confined to code, configuration, tests
+  or assets. Consult it only to review or propose a change to agent instructions,
+  skill design or context routing. Reuse guidance in context and read only the
+  missing sections from its `SKILL.md`.
   Find conflicting actions, duplicate ownership, stale instructions and no-ops.
   Preserve purposeful routing and product-specific exceptions. Put a condition
   beside the action it governs instead of adding another override document.
