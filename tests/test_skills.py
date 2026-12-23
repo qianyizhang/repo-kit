@@ -22,7 +22,12 @@ class SkillSyncTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "source"
         self.root.mkdir()
-        shutil.copytree(ROOT / "skills", self.root / "skills")
+        # The temporary checkout has no project ignore rules. Copy only the selected inputs.
+        _, content = MODULE.bundle(ROOT)
+        for name, data in content.items():
+            path = self.root / "skills" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
         shutil.copy2(ROOT / "skills-lock.json", self.root / "skills-lock.json")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         self.target = Path(self.temp.name) / "installed"
