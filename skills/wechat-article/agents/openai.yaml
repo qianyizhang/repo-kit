@@ -1,0 +1,4 @@
+interface:
+  display_name: "WeChat Article"
+  short_description: "Fetch and extract public mp.weixin.qq.com articles"
+  default_prompt: "Use $wechat-article to fetch and read this mp.weixin.qq.com article."

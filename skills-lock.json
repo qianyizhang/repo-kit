@@ -122,6 +122,9 @@
     "ui-discussion/scripts/scaffold_atlas.py": "7dca0627e671516728f0929fdcca0f01b4d6ccef79a1263948b60e9a6123dda6",
     "ui-discussion/scripts/validate.py": "423ad64702548ee48399586db46d1a616c9df2172b0e27f7ea6294b7370dc6d0",
     "ui-discussion/scripts/validate_integration.py": "83e4e9a607b4b2d4a80903d98498c8e7663e336e8ea6967d1b164ff1caf3d93c",
+    "wechat-article/SKILL.md": "d9769e32aa8dfeefd0d9e4c414e66129152f7a94589e89ea73e5b5a9b5d45dcf",
+    "wechat-article/agents/openai.yaml": "f82b9528a4d1e22dd26e04ef5d75c8b8fe489d05aaf357cc16cd2720c460125b",
+    "wechat-article/scripts/fetch_wechat_article.py": "ef8f0e8c5399a2aab75d38a5005adbd307358ec78be490b1a1b2fdf343d15d82",
     "writing-for-agents/SKILL-MECHANICS.md": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
     "writing-for-agents/SKILL.md": "4547ac06a3a53d2e626f482287cd8495f0adde762b640fb8850579f84dfa2798",
     "writing-for-agents/agents/openai.yaml": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b"
@@ -145,7 +148,8 @@
     "r2-object-backup",
     "reframe",
     "reframe-batch",
-    "antigravity-handoff"
+    "antigravity-handoff",
+    "wechat-article"
   ],
   "upstream": {
     "files": {
