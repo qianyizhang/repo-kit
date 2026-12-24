@@ -1,12 +1,20 @@
 ---
 name: r2-object-backup
-description: Set up, sync, verify, or restore a Git-backed asset inventory on an R2 Object Library. Use for approved public binary assets, repository namespaces, or fresh-checkout recovery.
+description: Set up, sync, verify, or restore a Git-backed asset inventory on an R2 Object Library. Use for approved public distribution from Object Library R2 to the Vercel Blob mirror, including GitHub Pages.
 ---
 
 Use the repository's existing backup tool and rulebook if it has them. The
 repository owns the asset inventory, namespace, format, rights, and recovery
 acceptance. This skill owns the shared procedure. Never put private assets or
 credentials on the public Object Library.
+
+## Public distribution
+
+For an authorized mirror publication, follow the [mirror procedure](references/mirror.md).
+Keep backup and restore on the existing inventory. A routine backup never
+publishes to Blob. A mirror test grants no authority to switch live readers.
+
+## Backup and recovery
 
 1. **Prepare.** Confirm the endpoint, its current limits, and public approval
    for the exact bytes and names. Plan from an explicit inventory. Store
