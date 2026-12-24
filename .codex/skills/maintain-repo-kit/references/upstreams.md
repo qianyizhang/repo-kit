@@ -4,6 +4,20 @@ Upstreams provide Candidates, never authority. For each review, fetch into a
 temporary directory, record the commit, compare behavior, and classify findings
 as `adopt`, `adapt`, `watch`, `reject`, or `already-covered`.
 
+## Domain-modeling terminology review — 2026-12-24
+
+- Source: [Matt Pocock's #1642](https://github.com/mattpocock/skills/pull/1642),
+  reviewed merge commit `9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280`.
+- **adapt:** the local `domain-modeling` skill already challenges overloaded
+  terms but did not distinguish a collision within a context from reuse across
+  unambiguous contexts. In [canvas contracts](../../../../plugins/repo-workbench/packages/repo-canvas/src/model/contracts.ts),
+  a queued command and a chat exchange both have `status`, with different
+  transitions. Qualify their names when discussing both; keep scoped properties
+  short. This is terminology guidance, not a schema rename.
+- Preserve authorized recording and repository glossary ownership. Update only
+  the declared local adaptation and delivered hashes; the selected upstream
+  baseline remains pinned. No consumer sync or release.
+
 ## Benchmark evidence review — 2026-11-06
 
 - Reviewed [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/c742dd61706fbacc1b95f1a20b7b988cf096ce6c/pstack)
